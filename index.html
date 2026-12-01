@@ -373,7 +373,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 138 · 28/11/2026 · Balança Coffee Scale CK2150 em Ipatinga; pote de viagem Airscape 4" · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 139 · 01/12/2026 · Backup leva os potes de todos os locais (antes, em viagem, só ia o pote de viagem) · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -608,7 +608,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
         <span class="btn filebtn">Importar arquivo<input id="bkFile" type="file" accept=".json,.txt,application/json,text/plain" aria-label="Importar arquivo de backup"></span>
       </div>
       <p class="toast" id="bkMsg" role="status" style="margin:2px 0 6px"></p>
-      <button class="btn pri" id="bkPotes" type="button" hidden style="margin-bottom:6px">Substituir os potes pelos do backup</button>
+      <button class="btn pri" id="bkPotes" type="button" hidden style="margin-bottom:6px">Substituir os potes (todos os locais) pelos do backup</button>
       <label class="lbl" for="bkTxt" style="margin-top:4px">Texto do backup</label>
       <textarea id="bkTxt" spellcheck="false" placeholder="Toque em Copiar backup, ou cole aqui um backup e toque em Importar do texto"></textarea>
       <p>Para guardar: toque em Copiar backup e cole no app Notas, num e-mail ou no WhatsApp. Para recuperar em outro aparelho: cole o texto aqui e toque em Importar do texto. O backup inclui as receitas e os cafés cadastrados. A importação soma ao que já existe, sem apagar nada.</p>
@@ -1599,7 +1599,12 @@ function recAtual(nm){const m=cur(),k=calc(m),nome=(nm||"").trim()||`${m.n} · $
   return({ori:G(m)==="origami"&&m.id!=="vKal"?(st.ori||"wave"):undefined,k46:m.k46?{s:(st.k46||{}).s||"eq",c:(st.k46||{}).c||"normal"}:undefined,sd:sdOn(m)?{on:true,t200:st.sd.t200}:undefined,acc:accOf(m)||undefined,pen:{...st.pen},nome,cafeId:(!ISD(st.csel)&&st.csel!=="novo")?st.csel:undefined,cafe:snap,met:m.id,moe:st.moe,base:baseOf(m),x:Math.round(k.b),c:Math.round(k.c*10)/10,q:m.dose?k.q:Math.round(k.a),a:Math.round(k.a*10)/10,r:k.r,gr:gv})}
 $("salvar").onclick=()=>{REC.unshift(recAtual($("nome").value));
   saveRec();rsel=0;$("nome").value="";toast("Receita salva");render()};
-const bkData=()=>JSON.stringify({app:"calculadora-extracao",versao:1,data:new Date().toISOString().slice(0,10),receitas:REC,cafes:CAF,moagens:st.gr,potes:POT,avaliacoes:AVAL});
+function potesKey(k){if(k===LOCPOT)return JSON.parse(JSON.stringify(POT));try{const x=JSON.parse(localStorage.getItem(k)||"null");return x&&typeof x==="object"?x:null}catch(e){return null}}
+function potesKeys(){const ks=new Set(["calcPotes"]);try{for(const l of CFG.locais)if(l.pkey)ks.add(l.pkey)}catch(e){}return[...ks]}
+function potesTodos(){const o={};for(const k of potesKeys()){const v=potesKey(k);if(v&&Array.isArray(v.p))o[k]=v}return o}
+function cheios(v){return v&&Array.isArray(v.p)?v.p.filter(Boolean).length:0}
+function gravaPotes(m){for(const[k,v]of Object.entries(m)){if(!/^calcPotes[A-Za-z]*$/.test(k)||!v||!Array.isArray(v.p))continue;localStorage.setItem(k,JSON.stringify(v))}loadPot();if(ehV&&ehV())POT.n=1;potSel=-1;usoPote=-1}
+const bkData=()=>JSON.stringify({app:"calculadora-extracao",versao:1,data:new Date().toISOString().slice(0,10),receitas:REC,cafes:CAF,moagens:st.gr,potes:potesKey("calcPotes"),potesLoc:potesTodos(),avaliacoes:AVAL});
 $("bkCopiar").onclick=()=>{const t=bkData();$("bkTxt").value=t;
   const sel=()=>{$("bkTxt").focus();$("bkTxt").select();toast("Selecionei o texto: toque em Copiar")};
   try{navigator.clipboard.writeText(t).then(()=>toast(`Backup copiado (${REC.length} receitas, ${CAF.length} cafés)`),sel)}catch(e){sel()}};
@@ -1619,12 +1624,13 @@ const importar=txt=>{try{$("bkTxt").blur()}catch(e){}const toast=t=>{$("bkMsg").
     const kc=x.cafe&&typeof x.cafe==="object"?(x.cafe.desc?(x.cafe.po?{desc:true,po:true}:{desc:true}):san(x.cafe)):undefined;
     const fbi=x.fb&&typeof x.fb==="object"?{nota:(Number.isFinite(+x.fb.nota)&&x.fb.nota!==null&&+x.fb.nota>=0&&+x.fb.nota<=10)?Math.round(+x.fb.nota):null,txt:String(x.fb.txt||"").slice(0,400),data:String(x.fb.data||"").slice(0,10)}:undefined;
     REC.push({ori:x.ori==="cone"?"cone":x.ori==="wave"?"wave":undefined,k46:x.k46&&typeof x.k46==="object"?{s:K46S[x.k46.s]?x.k46.s:"eq",c:K46C[x.k46.c]?x.k46.c:"normal"}:undefined,sd:x.sd&&x.sd.on?{on:true,t200:Number(x.sd.t200)||null}:undefined,acc:["star","lotos"].includes(x.acc)?x.acc:undefined,pen:x.pen&&typeof x.pen==="object"?{on:!!x.pen.on,sel:["inox","300","400","500","600","850"].includes(x.pen.sel)?x.pen.sel:"inox",um:Number(x.pen.um)||null}:undefined,fb:fbi,nome:String(x.nome||"Receita").slice(0,60),cafeId:typeof x.cafeId==="string"?x.cafeId:undefined,cafe:kc,met:x.met,moe:x.moe,base:["cafe","xicara"].includes(x.base)?x.base:"agua",x:Number(x.x)||undefined,c:Number(x.c)||0,q:Number(x.q)||0,a:Number(x.a)||undefined,r:Number(x.r),gr:Number(x.gr)||0});tem.add(chave(x));n++}
-  let np=-1;BK_POT=null;$("bkPotes").hidden=true;if(d&&d.potes&&Array.isArray(d.potes.p)){const cheio=d.potes.p.filter(Boolean).length;if(!POT.p.some(Boolean)){localStorage.setItem("calcPotes",JSON.stringify(d.potes));loadPot();savePot();np=cheio}else if(cheio){BK_POT=d.potes;$("bkPotes").hidden=false;np=-2}}
+  let np=-1;BK_POT=null;$("bkPotes").hidden=true;{const m=d&&d.potesLoc&&typeof d.potesLoc==="object"?d.potesLoc:(d&&d.potes&&Array.isArray(d.potes.p)?{calcPotes:d.potes}:null);
+   if(m){const tot=Object.values(m).reduce((s,v)=>s+cheios(v),0),loc=Object.keys(m).reduce((s,k)=>s+cheios(potesKey(k)),0);if(!loc){gravaPotes(m);np=tot}else if(tot){BK_POT=m;$("bkPotes").hidden=false;np=-2}}}
   if(d&&Array.isArray(d.avaliacoes)){const ids=new Set(AVAL.map(x=>x.id));for(const x of d.avaliacoes)if(x&&x.id&&!ids.has(x.id))AVAL.push(x);saveAval()}
   if(d&&d.moagens&&typeof d.moagens==="object")for(const[k,v]of Object.entries(d.moagens))if(st.gr[k]==null&&Number.isFinite(Number(v)))st.gr[k]=Number(v);
   saveRec();render();toast((n||nc||nu||nr?`Importado: ${n} receita${n===1?"":"s"} e ${nc} café${nc===1?"":"s"}`+(nu?`; ${nu} café${nu===1?"":"s"} atualizado${nu===1?"":"s"}`:"")+(nr?`; ${nr} café${nr===1?"":"s"} de volta às sugestões e aos potes`:""):"Nenhuma receita ou café novo")+(np>=0?`; ${np} pote${np===1?"":"s"} com café`:np===-2?". Este aparelho já tem potes: toque no botão abaixo para trocar pelos do backup":d&&d.potes?"":". Este backup não tem potes"))};
 let BK_POT=null;
-$("bkPotes").onclick=()=>{if(!BK_POT)return;localStorage.setItem("calcPotes",JSON.stringify(BK_POT));loadPot();savePot();const k=POT.p.filter(Boolean).length;BK_POT=null;$("bkPotes").hidden=true;potSel=-1;render();$("bkMsg").textContent=`Potes substituídos: ${k} com café`;window.toastG($("bkMsg").textContent)};
+$("bkPotes").onclick=()=>{if(!BK_POT)return;const k=Object.values(BK_POT).reduce((s,v)=>s+cheios(v),0);gravaPotes(BK_POT);BK_POT=null;$("bkPotes").hidden=true;potSel=-1;render();$("bkMsg").textContent=`Potes substituídos: ${k} com café`;window.toastG($("bkMsg").textContent)};
 $("bkImport").onclick=()=>{try{importar($("bkTxt").value)}catch(e){$("bkMsg").textContent="Erro ao importar: "+(e&&e.message||e)}};
 $("bkFile").addEventListener("change",e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{$("bkTxt").value=rd.result;try{importar(String(rd.result))}catch(err){$("bkMsg").textContent="Erro ao importar: "+(err&&err.message||err)}};rd.readAsText(fl);e.target.value=""});
 $("saved").addEventListener("input",e=>{if(e.target.id==="fbNota"){fbDraft.nota=+e.target.value;$("fbOut").textContent=fbDraft.nota;e.target.classList.remove("unset")}if(e.target.id==="fbTxt")fbDraft.txt=e.target.value});
