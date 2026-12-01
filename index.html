@@ -373,7 +373,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 140 · 01/12/2026 · Jarra de cold brew Biscuitt Infusion (pronto para beber e concentrado para drinks) · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 141 · 01/12/2026 · Importar potes acha o café mesmo com código diferente em cada aparelho; jarra de cold brew Biscuitt · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -1622,17 +1622,18 @@ const importar=txt=>{try{$("bkTxt").blur()}catch(e){}const toast=t=>{$("bkMsg").
   const lista=Array.isArray(d)?d:(d&&d.receitas);const cl=d&&Array.isArray(d.cafes)?d.cafes:[];
   if(!Array.isArray(lista)&&!cl.length){toast("Não encontrei receitas nesse backup");return}
   // "atualizar": true no arquivo completa ou corrige cafés já cadastrados (só os campos preenchidos no arquivo)
-  const upd=d&&d.atualizar===true;let nc=0,nu=0,nr=0;for(const c0 of cl){const c=san(c0);if(!c||!c.nome)continue;const ex=CAF.find(y=>y.id===c.id||(y.nome===c.nome&&y.tipo===c.tipo));
-    if(ex){if(ex.fim){delete ex.fim;nr++}if(upd){let ch=false;for(const[k,v]of Object.entries(c)){if(k==="id"||v==null||v==="")continue;if(ex[k]!==v){ex[k]=v;ch=true}}if(ch)nu++}continue}c.id=c.id||"c-"+Date.now().toString(36)+nc;CAF.push(c);nc++}
+  const upd=d&&d.atualizar===true;let nc=0,nu=0,nr=0;const idm={};for(const c0 of cl){const c=san(c0);if(!c||!c.nome)continue;const ex=CAF.find(y=>y.id===c.id||(y.nome===c.nome&&y.tipo===c.tipo))||CAF.find(y=>y.nome===c.nome);
+    if(ex){if(c0&&c0.id&&c0.id!==ex.id)idm[c0.id]=ex.id;if(ex.fim){delete ex.fim;nr++}if(upd){let ch=false;for(const[k,v]of Object.entries(c)){if(k==="id"||v==null||v==="")continue;if(ex[k]!==v){ex[k]=v;ch=true}}if(ch)nu++}continue}c.id=c.id||"c-"+Date.now().toString(36)+nc;CAF.push(c);nc++}
   if(nc||nu||nr)saveCaf();
   const chave=x=>[x.nome,x.met,x.moe,x.gr,x.c,x.r].join("|");const tem=new Set(REC.map(chave));let n=0;
   for(const x of (lista||[])){if(!x||!M.find(y=>y.id===x.met)||!(x.moe in GN)||!(Number(x.r)>0))continue;if(tem.has(chave(x)))continue;
     const kc=x.cafe&&typeof x.cafe==="object"?(x.cafe.desc?(x.cafe.po?{desc:true,po:true}:{desc:true}):san(x.cafe)):undefined;
     const fbi=x.fb&&typeof x.fb==="object"?{nota:(Number.isFinite(+x.fb.nota)&&x.fb.nota!==null&&+x.fb.nota>=0&&+x.fb.nota<=10)?Math.round(+x.fb.nota):null,txt:String(x.fb.txt||"").slice(0,400),data:String(x.fb.data||"").slice(0,10)}:undefined;
-    REC.push({ori:x.ori==="cone"?"cone":x.ori==="wave"?"wave":undefined,k46:x.k46&&typeof x.k46==="object"?{s:K46S[x.k46.s]?x.k46.s:"eq",c:K46C[x.k46.c]?x.k46.c:"normal"}:undefined,sd:x.sd&&x.sd.on?{on:true,t200:Number(x.sd.t200)||null}:undefined,acc:["star","lotos"].includes(x.acc)?x.acc:undefined,pen:x.pen&&typeof x.pen==="object"?{on:!!x.pen.on,sel:["inox","300","400","500","600","850"].includes(x.pen.sel)?x.pen.sel:"inox",um:Number(x.pen.um)||null}:undefined,fb:fbi,nome:String(x.nome||"Receita").slice(0,60),cafeId:typeof x.cafeId==="string"?x.cafeId:undefined,cafe:kc,met:x.met,moe:x.moe,base:["cafe","xicara"].includes(x.base)?x.base:"agua",x:Number(x.x)||undefined,c:Number(x.c)||0,q:Number(x.q)||0,a:Number(x.a)||undefined,r:Number(x.r),gr:Number(x.gr)||0});tem.add(chave(x));n++}
-  let np=-1;BK_POT=null;$("bkPotes").hidden=true;{const m=d&&d.potesLoc&&typeof d.potesLoc==="object"?d.potesLoc:(d&&d.potes&&Array.isArray(d.potes.p)?{calcPotes:d.potes}:null);
+    REC.push({ori:x.ori==="cone"?"cone":x.ori==="wave"?"wave":undefined,k46:x.k46&&typeof x.k46==="object"?{s:K46S[x.k46.s]?x.k46.s:"eq",c:K46C[x.k46.c]?x.k46.c:"normal"}:undefined,sd:x.sd&&x.sd.on?{on:true,t200:Number(x.sd.t200)||null}:undefined,acc:["star","lotos"].includes(x.acc)?x.acc:undefined,pen:x.pen&&typeof x.pen==="object"?{on:!!x.pen.on,sel:["inox","300","400","500","600","850"].includes(x.pen.sel)?x.pen.sel:"inox",um:Number(x.pen.um)||null}:undefined,fb:fbi,nome:String(x.nome||"Receita").slice(0,60),cafeId:typeof x.cafeId==="string"?(idm[x.cafeId]||x.cafeId):undefined,cafe:kc,met:x.met,moe:x.moe,base:["cafe","xicara"].includes(x.base)?x.base:"agua",x:Number(x.x)||undefined,c:Number(x.c)||0,q:Number(x.q)||0,a:Number(x.a)||undefined,r:Number(x.r),gr:Number(x.gr)||0});tem.add(chave(x));n++}
+  let np=-1;BK_POT=null;$("bkPotes").hidden=true;{let m=d&&d.potesLoc&&typeof d.potesLoc==="object"?d.potesLoc:(d&&d.potes&&Array.isArray(d.potes.p)?{calcPotes:d.potes}:null);
+   if(m&&Object.keys(idm).length){const mm={};for(const[k,v]of Object.entries(m))mm[k]=v&&Array.isArray(v.p)?{...v,p:v.p.map(x=>idm[x]||x)}:v;m=mm}
    if(m){const tot=Object.values(m).reduce((s,v)=>s+cheios(v),0),loc=Object.keys(m).reduce((s,k)=>s+cheios(potesKey(k)),0);if(!loc){gravaPotes(m);np=tot}else if(tot){BK_POT=m;$("bkPotes").hidden=false;np=-2}}}
-  if(d&&Array.isArray(d.avaliacoes)){const ids=new Set(AVAL.map(x=>x.id));for(const x of d.avaliacoes)if(x&&x.id&&!ids.has(x.id))AVAL.push(x);saveAval()}
+  if(d&&Array.isArray(d.avaliacoes)){const ids=new Set(AVAL.map(x=>x.id));for(const x of d.avaliacoes)if(x&&x.id&&!ids.has(x.id))AVAL.push(idm[x.caf]?{...x,caf:idm[x.caf]}:x);saveAval()}
   if(d&&d.moagens&&typeof d.moagens==="object")for(const[k,v]of Object.entries(d.moagens))if(st.gr[k]==null&&Number.isFinite(Number(v)))st.gr[k]=Number(v);
   saveRec();render();toast((n||nc||nu||nr?`Importado: ${n} receita${n===1?"":"s"} e ${nc} café${nc===1?"":"s"}`+(nu?`; ${nu} café${nu===1?"":"s"} atualizado${nu===1?"":"s"}`:"")+(nr?`; ${nr} café${nr===1?"":"s"} de volta às sugestões e aos potes`:""):"Nenhuma receita ou café novo")+(np>=0?`; ${np} pote${np===1?"":"s"} com café`:np===-2?". Este aparelho já tem potes: toque no botão abaixo para trocar pelos do backup":d&&d.potes?"":". Este backup não tem potes"))};
 let BK_POT=null;
