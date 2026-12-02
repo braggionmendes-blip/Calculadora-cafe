@@ -373,7 +373,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 142 · 01/12/2026 · Importar reconhece o café pelo nome parecido (recuperação dos potes) · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 143 · 01/12/2026 · Botão de substituir potes diz quais locais vão mudar · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -608,7 +608,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
         <span class="btn filebtn">Importar arquivo<input id="bkFile" type="file" accept=".json,.txt,application/json,text/plain" aria-label="Importar arquivo de backup"></span>
       </div>
       <p class="toast" id="bkMsg" role="status" style="margin:2px 0 6px"></p>
-      <button class="btn pri" id="bkPotes" type="button" hidden style="margin-bottom:6px">Substituir os potes (todos os locais) pelos do backup</button>
+      <button class="btn pri" id="bkPotes" type="button" hidden style="margin-bottom:6px">Substituir os potes pelos do backup</button>
       <label class="lbl" for="bkTxt" style="margin-top:4px">Texto do backup</label>
       <textarea id="bkTxt" spellcheck="false" placeholder="Toque em Copiar backup, ou cole aqui um backup e toque em Importar do texto"></textarea>
       <p>Para guardar: toque em Copiar backup e cole no app Notas, num e-mail ou no WhatsApp. Para recuperar em outro aparelho: cole o texto aqui e toque em Importar do texto. O backup inclui as receitas e os cafés cadastrados. A importação soma ao que já existe, sem apagar nada.</p>
@@ -1637,7 +1637,7 @@ const importar=txt=>{try{$("bkTxt").blur()}catch(e){}const toast=t=>{$("bkMsg").
     REC.push({ori:x.ori==="cone"?"cone":x.ori==="wave"?"wave":undefined,k46:x.k46&&typeof x.k46==="object"?{s:K46S[x.k46.s]?x.k46.s:"eq",c:K46C[x.k46.c]?x.k46.c:"normal"}:undefined,sd:x.sd&&x.sd.on?{on:true,t200:Number(x.sd.t200)||null}:undefined,acc:["star","lotos"].includes(x.acc)?x.acc:undefined,pen:x.pen&&typeof x.pen==="object"?{on:!!x.pen.on,sel:["inox","300","400","500","600","850"].includes(x.pen.sel)?x.pen.sel:"inox",um:Number(x.pen.um)||null}:undefined,fb:fbi,nome:String(x.nome||"Receita").slice(0,60),cafeId:typeof x.cafeId==="string"?(idm[x.cafeId]||x.cafeId):undefined,cafe:kc,met:x.met,moe:x.moe,base:["cafe","xicara"].includes(x.base)?x.base:"agua",x:Number(x.x)||undefined,c:Number(x.c)||0,q:Number(x.q)||0,a:Number(x.a)||undefined,r:Number(x.r),gr:Number(x.gr)||0});tem.add(chave(x));n++}
   let np=-1;BK_POT=null;$("bkPotes").hidden=true;{let m=d&&d.potesLoc&&typeof d.potesLoc==="object"?d.potesLoc:(d&&d.potes&&Array.isArray(d.potes.p)?{calcPotes:d.potes}:null);
    if(m&&Object.keys(idm).length){const mm={};for(const[k,v]of Object.entries(m))mm[k]=v&&Array.isArray(v.p)?{...v,p:v.p.map(x=>idm[x]||x)}:v;m=mm}
-   if(m){const tot=Object.values(m).reduce((s,v)=>s+cheios(v),0),loc=Object.keys(m).reduce((s,k)=>s+cheios(potesKey(k)),0);if(!loc){gravaPotes(m);np=tot}else if(tot){BK_POT=m;$("bkPotes").hidden=false;np=-2}}}
+   if(m){const tot=Object.values(m).reduce((s,v)=>s+cheios(v),0),loc=Object.keys(m).reduce((s,k)=>s+cheios(potesKey(k)),0);if(!loc){gravaPotes(m);np=tot}else if(tot){BK_POT=m;$("bkPotes").hidden=false;try{const nm={};for(const l of CFG.locais)if(l.pkey)nm[l.pkey]=l.curto||l.n;nm.calcPotes=nm.calcPotes||"Itabira";$("bkPotes").textContent="Substituir só os potes de "+Object.keys(m).map(k=>nm[k]||k).join(", ")+" pelos do backup"}catch(_){}np=-2}}}
   if(d&&Array.isArray(d.avaliacoes)){const ids=new Set(AVAL.map(x=>x.id));for(const x of d.avaliacoes)if(x&&x.id&&!ids.has(x.id))AVAL.push(idm[x.caf]?{...x,caf:idm[x.caf]}:x);saveAval()}
   if(d&&d.moagens&&typeof d.moagens==="object")for(const[k,v]of Object.entries(d.moagens))if(st.gr[k]==null&&Number.isFinite(Number(v)))st.gr[k]=Number(v);
   saveRec();render();toast((n||nc||nu||nr?`Importado: ${n} receita${n===1?"":"s"} e ${nc} café${nc===1?"":"s"}`+(nu?`; ${nu} café${nu===1?"":"s"} atualizado${nu===1?"":"s"}`:"")+(nr?`; ${nr} café${nr===1?"":"s"} de volta às sugestões e aos potes`:""):"Nenhuma receita ou café novo")+(np>=0?`; ${np} pote${np===1?"":"s"} com café`:np===-2?". Este aparelho já tem potes: toque no botão abaixo para trocar pelos do backup":d&&d.potes?"":". Este backup não tem potes"))};
