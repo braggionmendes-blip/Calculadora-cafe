@@ -373,7 +373,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 143 · 01/12/2026 · Botão de substituir potes diz quais locais vão mudar · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 144 · 01/12/2026 · Pote Airscape aparece em Itabira (pote 10) e na viagem, com o mesmo café e peso · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -2694,6 +2694,12 @@ $("tabs").addEventListener("click",e=>{if(!e.target.closest("[data-ir]"))return;
   document.querySelectorAll(".ov:not([hidden]),.ola:not([hidden]),#preOv:not([hidden])").forEach(o=>o.hidden=true);
   document.querySelectorAll(".cVeil").forEach(v=>v.remove())},true);
 $("avRecOn").addEventListener("change",e=>{$("avRecN").hidden=!e.target.checked;if(e.target.checked)$("avRecN").focus()});
+// ===== Airscape: o mesmo pote aparece em Itabira (pote 10) e na viagem (v144) =====
+const AIR_I=9;
+function airEspelha(){try{if(LOCPOT==="calcPotes"){if((POT.n||0)<=AIR_I)return;const v=JSON.parse(localStorage.getItem("calcPotesViagem")||"null")||{n:1,p:[],g:[],u:[],h:[],log:[]};v.n=1;v.p=[POT.p[AIR_I]||""];v.g=[POT.g[AIR_I]??null];v.u=[(POT.u||[])[AIR_I]??null];localStorage.setItem("calcPotesViagem",JSON.stringify(v))}
+  else if(LOCPOT==="calcPotesViagem"){const i=JSON.parse(localStorage.getItem("calcPotes")||"null");if(!i||!Array.isArray(i.p)||(i.n||0)<=AIR_I)return;i.p[AIR_I]=POT.p[0]||"";i.g=i.g||[];i.g[AIR_I]=POT.g[0]??null;i.u=i.u||[];i.u[AIR_I]=(POT.u||[])[0]??null;localStorage.setItem("calcPotes",JSON.stringify(i))}}catch(e){}}
+{const sp=savePot;savePot=function(){sp();airEspelha()}}
+{const rp=renderPotes;renderPotes=function(){rp();try{if(LOCPOT!=="calcPotes")return;const b=document.querySelector('[data-pt="'+AIR_I+'"]');if(b&&!b.querySelector(".airT"))b.insertAdjacentHTML("beforeend",'<span class="d airT">Airscape · também na viagem</span>')}catch(e){}}}
 render();
 if('serviceWorker' in navigator&&!window.Capacitor){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
