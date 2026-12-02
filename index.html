@@ -373,7 +373,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 144 · 01/12/2026 · Pote Airscape aparece em Itabira (pote 10) e na viagem, com o mesmo café e peso · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 145 · 02/12/2026 · Balança no Preparo minimalista: só uma linha, sem lista aberta · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -2263,7 +2263,7 @@ $("metodos").addEventListener("click",e=>{const b=e.target.closest("[data-kit]")
 // --- balanças por local ---
 const balPerm=id=>{if(CFG.balsFora.includes(id))return false;const l=locObj();if(!l)return true;if(l.tipo==="viagem")return !KIT.bal||id===KIT.bal;const tem=balLista().some(b=>!CFG.balsFora.includes(b.id)&&(CFG.bals[b.id]||{}).loc===l.id);return !tem||(CFG.bals[id]||{}).loc===l.id};
 function balLocal(){const l=locObj();if(!l)return;if(l.tipo==="viagem"){if(KIT.bal&&st.bal!==KIT.bal){st.bal=KIT.bal;try{balCardTela()}catch(e){}}return}
-  if(balPerm(st.bal)&&balLista().some(b=>(CFG.bals[b.id]||{}).loc===l.id&&b.id===st.bal))return;const L=balLista().filter(b=>!CFG.balsFora.includes(b.id)&&(CFG.bals[b.id]||{}).loc===l.id);if(L.length===1)st.bal=L[0].id;else balAberto=true;try{balCardTela()}catch(e){}}
+  if(balPerm(st.bal)&&balLista().some(b=>(CFG.bals[b.id]||{}).loc===l.id&&b.id===st.bal))return;const L=balLista().filter(b=>!CFG.balsFora.includes(b.id)&&(CFG.bals[b.id]||{}).loc===l.id);if(L.length)st.bal=L[0].id;try{balCardTela()}catch(e){}}
 {const bp=balPickTela;balPickTela=function(){bp();document.querySelectorAll("#balPick [data-bl]").forEach(b=>{if(!balPerm(b.dataset.bl))b.remove()});const l=locObj();if(!l)return;const lb=document.querySelector("#balPick .lbl");
   if(lb)lb.textContent=l.tipo==="viagem"?"Balança da viagem":"Balanças "+(l.curto?"em "+l.curto:"")}}
 // --- escolher o café no pote leva direto ao Preparo, com café, método e moedor marcados ---
@@ -2353,6 +2353,7 @@ body.locSemFundo #aBox>label[for=aSel],body.locSemFundo #aSelPk,body.locSemFundo
 .tmr{bottom:var(--tabsH)!important;padding-bottom:12px!important}body.timing{padding-bottom:calc(250px + var(--tabsH))!important}
 .ola,.ov,#preOv,.cVeil{bottom:var(--tabsH)!important}
 #avRec{margin-top:10px}.avRecL{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px dashed var(--accent);border-radius:12px;cursor:pointer}.avRecL input{width:22px;height:22px;accent-color:var(--accent);flex:none;margin-top:2px}.avRecL span{display:grid;gap:2px}.avRecL small{color:var(--muted);font-size:.78rem}#avRecN{margin-top:8px}
+.balMin{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#balPick .balMin button{min-height:0;height:auto;width:auto;flex:none;display:inline-block;line-height:1.2;box-shadow:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer}#balPick .balMin button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.balMinH{margin:8px 0 0;font-size:.75rem;color:var(--muted)}
 .cIcs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}.cIc{flex:0 0 auto;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}.cIc svg{width:32px;height:32px}.cIc[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-fg)}
 body.locSemAcc #aBox,body.locSemSD #sdBox,body.locSemPen #ajPen{display:none!important}
 body.locSemInox #pSelPk [data-pv="inox"],body.locSemInox #pSel option[value="inox"]{display:none!important}
@@ -2700,6 +2701,9 @@ function airEspelha(){try{if(LOCPOT==="calcPotes"){if((POT.n||0)<=AIR_I)return;c
   else if(LOCPOT==="calcPotesViagem"){const i=JSON.parse(localStorage.getItem("calcPotes")||"null");if(!i||!Array.isArray(i.p)||(i.n||0)<=AIR_I)return;i.p[AIR_I]=POT.p[0]||"";i.g=i.g||[];i.g[AIR_I]=POT.g[0]??null;i.u=i.u||[];i.u[AIR_I]=(POT.u||[])[0]??null;localStorage.setItem("calcPotes",JSON.stringify(i))}}catch(e){}}
 {const sp=savePot;savePot=function(){sp();airEspelha()}}
 {const rp=renderPotes;renderPotes=function(){rp();try{if(LOCPOT!=="calcPotes")return;const b=document.querySelector('[data-pt="'+AIR_I+'"]');if(b&&!b.querySelector(".airT"))b.insertAdjacentHTML("beforeend",'<span class="d airT">Airscape · também na viagem</span>')}catch(e){}}}
+// ===== Balança no Preparo, minimalista: só as balanças do local, sem marcas nem cadastro (v145) =====
+balPickTela=function(){const l=locObj(),L=balLista().filter(b=>balPerm(b.id));
+  $("balPick").innerHTML=`<div class="balMin">${L.map(b=>`<button type="button" data-bl="${b.id}" aria-pressed="${b.id===balSel().id}">${esc(b.n)}</button>`).join("")}</div><p class="balMinH">Cadastrar ou mudar o local de uma balança: Configurações › Balanças</p>`};
 render();
 if('serviceWorker' in navigator&&!window.Capacitor){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
