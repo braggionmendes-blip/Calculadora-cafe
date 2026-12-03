@@ -373,7 +373,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 145 · 02/12/2026 · Balança no Preparo minimalista: só uma linha, sem lista aberta · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 146 · 02/12/2026 · Backup leva as Configurações, com prévia, confirmação e Desfazer; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -609,9 +609,12 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
       </div>
       <p class="toast" id="bkMsg" role="status" style="margin:2px 0 6px"></p>
       <button class="btn pri" id="bkPotes" type="button" hidden style="margin-bottom:6px">Substituir os potes pelos do backup</button>
+      <p id="bkCfgInfo" hidden style="margin:4px 0;font-size:.85rem"></p>
+      <button class="btn pri" id="bkCfg" type="button" hidden style="margin-bottom:6px">Substituir as Configurações pelas do backup</button>
+      <button class="btn" id="bkUndo" type="button" hidden style="margin-bottom:6px">Desfazer última importação</button>
       <label class="lbl" for="bkTxt" style="margin-top:4px">Texto do backup</label>
       <textarea id="bkTxt" spellcheck="false" placeholder="Toque em Copiar backup, ou cole aqui um backup e toque em Importar do texto"></textarea>
-      <p>Para guardar: toque em Copiar backup e cole no app Notas, num e-mail ou no WhatsApp. Para recuperar em outro aparelho: cole o texto aqui e toque em Importar do texto. O backup inclui as receitas e os cafés cadastrados. A importação soma ao que já existe, sem apagar nada.</p>
+      <p>Para guardar: toque em Copiar backup e cole no app Notas, num e-mail ou no WhatsApp. Para recuperar em outro aparelho: cole o texto aqui e toque em Importar do texto. O backup inclui receitas, cafés, potes de todos os locais, avaliações e as Configurações (locais, métodos, moedores, balanças e kit de viagem). Cafés e receitas se somam ao que já existe. Potes e Configurações só são trocados se você confirmar, e "Desfazer última importação" volta tudo como estava.</p>
     </details>
   </section>
   <section class="panel" aria-label="Avaliações" data-pag="avaliar"><div><h2 class="pgT">Avaliações</h2><p class="cres" style="margin:0">As que ficaram para depois aparecem no topo.</p></div><div class="lst" id="avLista"></div></section>
@@ -1605,12 +1608,15 @@ function recAtual(nm){const m=cur(),k=calc(m),nome=(nm||"").trim()||`${m.n} · $
   return({ori:G(m)==="origami"&&m.id!=="vKal"?(st.ori||"wave"):undefined,k46:m.k46?{s:(st.k46||{}).s||"eq",c:(st.k46||{}).c||"normal"}:undefined,sd:sdOn(m)?{on:true,t200:st.sd.t200}:undefined,acc:accOf(m)||undefined,pen:{...st.pen},nome,cafeId:(!ISD(st.csel)&&st.csel!=="novo")?st.csel:undefined,cafe:snap,met:m.id,moe:st.moe,base:baseOf(m),x:Math.round(k.b),c:Math.round(k.c*10)/10,q:m.dose?k.q:Math.round(k.a),a:Math.round(k.a*10)/10,r:k.r,gr:gv})}
 $("salvar").onclick=()=>{REC.unshift(recAtual($("nome").value));
   saveRec();rsel=0;$("nome").value="";toast("Receita salva");render()};
+const CFGK=["calcCfg","calcBalU","calcMetU","calcMoeU","calcKits"];
+function cfgTodos(){const o={};for(const k of CFGK){try{const v=localStorage.getItem(k);if(v!=null)o[k]=JSON.parse(v)}catch(e){}}return o}
+function undoSalva(){try{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^calc/.test(k)&&k!=="calcUndo")o[k]=localStorage.getItem(k)}localStorage.setItem("calcUndo",JSON.stringify({t:Date.now(),d:o}));$("bkUndo").hidden=false}catch(e){}}
 function potesKey(k){if(k===LOCPOT)return JSON.parse(JSON.stringify(POT));try{const x=JSON.parse(localStorage.getItem(k)||"null");return x&&typeof x==="object"?x:null}catch(e){return null}}
 function potesKeys(){const ks=new Set(["calcPotes"]);try{for(const l of CFG.locais)if(l.pkey)ks.add(l.pkey)}catch(e){}return[...ks]}
 function potesTodos(){const o={};for(const k of potesKeys()){const v=potesKey(k);if(v&&Array.isArray(v.p))o[k]=v}return o}
 function cheios(v){return v&&Array.isArray(v.p)?v.p.filter(Boolean).length:0}
 function gravaPotes(m){for(const[k,v]of Object.entries(m)){if(!/^calcPotes[A-Za-z]*$/.test(k)||!v||!Array.isArray(v.p))continue;localStorage.setItem(k,JSON.stringify(v))}loadPot();if(ehV&&ehV())POT.n=1;potSel=-1;usoPote=-1}
-const bkData=()=>JSON.stringify({app:"calculadora-extracao",versao:1,data:new Date().toISOString().slice(0,10),receitas:REC,cafes:CAF,moagens:st.gr,potes:potesKey("calcPotes"),potesLoc:potesTodos(),avaliacoes:AVAL});
+const bkData=()=>JSON.stringify({app:"calculadora-extracao",versao:1,data:new Date().toISOString().slice(0,10),receitas:REC,cafes:CAF,moagens:st.gr,potes:potesKey("calcPotes"),potesLoc:potesTodos(),avaliacoes:AVAL,config:cfgTodos()});
 $("bkCopiar").onclick=()=>{const t=bkData();$("bkTxt").value=t;
   const sel=()=>{$("bkTxt").focus();$("bkTxt").select();toast("Selecionei o texto: toque em Copiar")};
   try{navigator.clipboard.writeText(t).then(()=>toast(`Backup copiado (${REC.length} receitas, ${CAF.length} cafés)`),sel)}catch(e){sel()}};
@@ -1623,7 +1629,7 @@ function cafParecido(n){const SW=["cafe","cafes","especial","especiais","fazenda
   const a=tk(n);if(!a.length)return null;const has=(L,t)=>L.some(u=>u===t||(t.length>3&&u.startsWith(t))||(u.length>3&&t.startsWith(u)));
   let f=CAF.filter(y=>{const b=tk(y.nome);return a.every(t=>has(b,t))});if(!f.length)f=CAF.filter(y=>{const b=tk(y.nome);return b.length>=2&&b.every(t=>has(a,t))});
   f.sort((x,y)=>(!!x.fim-!!y.fim)||String(x.nome).length-String(y.nome).length);return f[0]||null}
-const importar=txt=>{try{$("bkTxt").blur()}catch(e){}const toast=t=>{$("bkMsg").textContent=t;window.toastG(t)};let d;try{d=JSON.parse(txt.trim())}catch(e){toast("Texto inválido: cole o backup completo, começando com {");return}
+const importar=txt=>{try{$("bkTxt").blur()}catch(e){}try{JSON.parse(txt.trim());undoSalva()}catch(e){}const toast=t=>{$("bkMsg").textContent=t;window.toastG(t)};let d;try{d=JSON.parse(txt.trim())}catch(e){toast("Texto inválido: cole o backup completo, começando com {");return}
   const lista=Array.isArray(d)?d:(d&&d.receitas);const cl=d&&Array.isArray(d.cafes)?d.cafes:[];
   if(!Array.isArray(lista)&&!cl.length){toast("Não encontrei receitas nesse backup");return}
   // "atualizar": true no arquivo completa ou corrige cafés já cadastrados (só os campos preenchidos no arquivo)
@@ -1635,13 +1641,19 @@ const importar=txt=>{try{$("bkTxt").blur()}catch(e){}const toast=t=>{$("bkMsg").
     const kc=x.cafe&&typeof x.cafe==="object"?(x.cafe.desc?(x.cafe.po?{desc:true,po:true}:{desc:true}):san(x.cafe)):undefined;
     const fbi=x.fb&&typeof x.fb==="object"?{nota:(Number.isFinite(+x.fb.nota)&&x.fb.nota!==null&&+x.fb.nota>=0&&+x.fb.nota<=10)?Math.round(+x.fb.nota):null,txt:String(x.fb.txt||"").slice(0,400),data:String(x.fb.data||"").slice(0,10)}:undefined;
     REC.push({ori:x.ori==="cone"?"cone":x.ori==="wave"?"wave":undefined,k46:x.k46&&typeof x.k46==="object"?{s:K46S[x.k46.s]?x.k46.s:"eq",c:K46C[x.k46.c]?x.k46.c:"normal"}:undefined,sd:x.sd&&x.sd.on?{on:true,t200:Number(x.sd.t200)||null}:undefined,acc:["star","lotos"].includes(x.acc)?x.acc:undefined,pen:x.pen&&typeof x.pen==="object"?{on:!!x.pen.on,sel:["inox","300","400","500","600","850"].includes(x.pen.sel)?x.pen.sel:"inox",um:Number(x.pen.um)||null}:undefined,fb:fbi,nome:String(x.nome||"Receita").slice(0,60),cafeId:typeof x.cafeId==="string"?(idm[x.cafeId]||x.cafeId):undefined,cafe:kc,met:x.met,moe:x.moe,base:["cafe","xicara"].includes(x.base)?x.base:"agua",x:Number(x.x)||undefined,c:Number(x.c)||0,q:Number(x.q)||0,a:Number(x.a)||undefined,r:Number(x.r),gr:Number(x.gr)||0});tem.add(chave(x));n++}
-  let np=-1;BK_POT=null;$("bkPotes").hidden=true;{let m=d&&d.potesLoc&&typeof d.potesLoc==="object"?d.potesLoc:(d&&d.potes&&Array.isArray(d.potes.p)?{calcPotes:d.potes}:null);
+  let np=-1;BK_POT=null;BK_CFG=null;$("bkCfg").hidden=true;$("bkCfgInfo").hidden=true;if(d&&d.config&&typeof d.config==="object"){const dif=CFGK.some(k=>d.config[k]!=null&&JSON.stringify(d.config[k])!==localStorage.getItem(k));if(dif){BK_CFG=d.config;$("bkCfgInfo").textContent=cfgPrevia(d.config);$("bkCfgInfo").hidden=false;$("bkCfg").hidden=false}}$("bkPotes").hidden=true;{let m=d&&d.potesLoc&&typeof d.potesLoc==="object"?d.potesLoc:(d&&d.potes&&Array.isArray(d.potes.p)?{calcPotes:d.potes}:null);
    if(m&&Object.keys(idm).length){const mm={};for(const[k,v]of Object.entries(m))mm[k]=v&&Array.isArray(v.p)?{...v,p:v.p.map(x=>idm[x]||x)}:v;m=mm}
-   if(m){const tot=Object.values(m).reduce((s,v)=>s+cheios(v),0),loc=Object.keys(m).reduce((s,k)=>s+cheios(potesKey(k)),0);if(!loc){gravaPotes(m);np=tot}else if(tot){BK_POT=m;$("bkPotes").hidden=false;try{const nm={};for(const l of CFG.locais)if(l.pkey)nm[l.pkey]=l.curto||l.n;nm.calcPotes=nm.calcPotes||"Itabira";$("bkPotes").textContent="Substituir só os potes de "+Object.keys(m).map(k=>nm[k]||k).join(", ")+" pelos do backup"}catch(_){}np=-2}}}
+   if(m){const tot=Object.values(m).reduce((s,v)=>s+cheios(v),0),loc=Object.keys(m).reduce((s,k)=>s+cheios(potesKey(k)),0);if(!loc){gravaPotes(m);np=tot}else if(tot){BK_POT=m;$("bkPotes").hidden=false;try{const nm={};for(const l of CFG.locais)if(l.pkey)nm[l.pkey]=l.curto||l.n;nm.calcPotes=nm.calcPotes||"Itabira";$("bkPotes").textContent="Substituir só os potes de "+Object.keys(m).map(k=>nm[k]||k).join(", ")+" pelos do backup ("+Object.keys(m).map(k=>(nm[k]||k)+": "+cheios(potesKey(k))+" → "+cheios(m[k])+" cafés").join("; ")+")"}catch(_){}np=-2}}}
   if(d&&Array.isArray(d.avaliacoes)){const ids=new Set(AVAL.map(x=>x.id));for(const x of d.avaliacoes)if(x&&x.id&&!ids.has(x.id))AVAL.push(idm[x.caf]?{...x,caf:idm[x.caf]}:x);saveAval()}
   if(d&&d.moagens&&typeof d.moagens==="object")for(const[k,v]of Object.entries(d.moagens))if(st.gr[k]==null&&Number.isFinite(Number(v)))st.gr[k]=Number(v);
   saveRec();render();toast((n||nc||nu||nr?`Importado: ${n} receita${n===1?"":"s"} e ${nc} café${nc===1?"":"s"}`+(nu?`; ${nu} café${nu===1?"":"s"} atualizado${nu===1?"":"s"}`:"")+(nr?`; ${nr} café${nr===1?"":"s"} de volta às sugestões e aos potes`:""):"Nenhuma receita ou café novo")+(np>=0?`; ${np} pote${np===1?"":"s"} com café`:np===-2?". Este aparelho já tem potes: toque no botão abaixo para trocar pelos do backup":d&&d.potes?"":". Este backup não tem potes"))};
 let BK_POT=null;
+let BK_CFG=null;
+function cfgResumo(c){const n=(x,k)=>x&&Array.isArray(x[k])?x[k].length:0;const g=c.calcCfg||{};return {loc:n(g,"locais"),met:n(g,"itens"),moe:n(g,"moes"),bal:new Set([...Object.keys(g.bals||{}),...(Array.isArray(c.calcBalU)?c.calcBalU.map(x=>x.id):[])]).size}}
+function cfgPrevia(c){const a=cfgResumo(cfgTodos()),b=cfgResumo(c);const L=[["locais","loc"],["métodos","met"],["moedores","moe"],["balanças","bal"]].map(([t,k])=>t+" "+a[k]+" → "+b[k]);return "Configurações do backup: "+L.join(" · ")+" (também muda onde fica cada item)"}
+$("bkCfg").onclick=()=>{if(!BK_CFG)return;for(const[k,v]of Object.entries(BK_CFG))if(CFGK.includes(k)&&v!=null)localStorage.setItem(k,JSON.stringify(v));BK_CFG=null;toast("Configurações trocadas. Recarregando…");setTimeout(()=>location.reload(),600)};
+$("bkUndo").onclick=()=>{try{const u=JSON.parse(localStorage.getItem("calcUndo")||"null");if(!u||!u.d)return;for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^calc/.test(k)&&k!=="calcUndo"&&!(k in u.d))localStorage.removeItem(k)}for(const[k,v]of Object.entries(u.d))localStorage.setItem(k,v);localStorage.removeItem("calcUndo");toast("Importação desfeita. Recarregando…");setTimeout(()=>location.reload(),600)}catch(e){toast("Não consegui desfazer")}};
+try{if(localStorage.getItem("calcUndo"))$("bkUndo").hidden=false}catch(e){}
 $("bkPotes").onclick=()=>{if(!BK_POT)return;const k=Object.values(BK_POT).reduce((s,v)=>s+cheios(v),0);gravaPotes(BK_POT);BK_POT=null;$("bkPotes").hidden=true;potSel=-1;render();$("bkMsg").textContent=`Potes substituídos: ${k} com café`;window.toastG($("bkMsg").textContent)};
 $("bkImport").onclick=()=>{try{importar($("bkTxt").value)}catch(e){$("bkMsg").textContent="Erro ao importar: "+(e&&e.message||e)}};
 $("bkFile").addEventListener("change",e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{$("bkTxt").value=rd.result;try{importar(String(rd.result))}catch(err){$("bkMsg").textContent="Erro ao importar: "+(err&&err.message||err)}};rd.readAsText(fl);e.target.value=""});
@@ -2354,6 +2366,7 @@ body.locSemFundo #aBox>label[for=aSel],body.locSemFundo #aSelPk,body.locSemFundo
 .ola,.ov,#preOv,.cVeil{bottom:var(--tabsH)!important}
 #avRec{margin-top:10px}.avRecL{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px dashed var(--accent);border-radius:12px;cursor:pointer}.avRecL input{width:22px;height:22px;accent-color:var(--accent);flex:none;margin-top:2px}.avRecL span{display:grid;gap:2px}.avRecL small{color:var(--muted);font-size:.78rem}#avRecN{margin-top:8px}
 .balMin{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#balPick .balMin button{min-height:0;height:auto;width:auto;flex:none;display:inline-block;line-height:1.2;box-shadow:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer}#balPick .balMin button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.balMinH{margin:8px 0 0;font-size:.75rem;color:var(--muted)}
+@supports(-webkit-touch-callout:none){input,textarea,select{font-size:16px!important}}
 .cIcs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}.cIc{flex:0 0 auto;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}.cIc svg{width:32px;height:32px}.cIc[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-fg)}
 body.locSemAcc #aBox,body.locSemSD #sdBox,body.locSemPen #ajPen{display:none!important}
 body.locSemInox #pSelPk [data-pv="inox"],body.locSemInox #pSel option[value="inox"]{display:none!important}
