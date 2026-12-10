@@ -374,7 +374,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 162 · 10/12/2026 · HiBrew G5 Mini no espresso do Basket Plus: 55 (aprovado); sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 163 · 10/12/2026 · Novo método: Kit iCoffee Barista (pour over 3 em 1); sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -2095,7 +2095,14 @@ const moeNome=k=>MOEN0[k]||((MOEU.find(u=>u.id===k)||{}).n)||GN[k]||k;
 const MOEN=new Proxy({},{get:(o,k)=>moeNome(k)});
 
 // ===== OutIn Fino: anel externo, números de 0 a 10 com 3 passos cada; o app guarda passos (número×3 + passo) e mostra "2-1" =====
-GI.fino=GI.hibrew;IC.nano=IC.portatil;MOEB.push(["fino","OutIn Fino","port"]);GN.fino="OutIn Fino";MOE.fino="anel";MOEN0.fino="OutIn Fino";
+GI.fino=GI.hibrew;IC.nano=IC.portatil; 
+// ===== v163: Kit iCoffee Linha Barista (pour over 3 em 1, HH-MFL23P): chaleira 300 ml, porta-filtro de fundo plano (filtro cupcake), jarra 200 ml, até 15 g ===== 
+M.push({id:"icPour",rn:"Kit iCoffee Barista · 13 g para 208 g (1:16)",n:"Kit iCoffee Barista (pour over 3 em 1)",cls:"Média",q:208,qs:4,r:[14,17,16,0.5],temp:"92 a 94 °C",tempo:"2:30 a 3:00", 
+  g:{k7:[65,78,72],r3:[90,130,110],pro:[60,95,78],oster:[8,11,9],mongdio:[15,22,18],icoffee:[12,17,14]}, 
+  steps:(c,a)=>{const k=Math.sqrt(a/210);return[["Preparo","Ferva a água à parte e passe para a chaleira do kit (ela não aquece). Encaixe o filtro tipo cupcake no porta-filtro, escalde com água quente e descarte a água da jarra"],["Preparo",`Coloque ${f(c,1)} g de café moído, nivele com uma batidinha e ponha o conjunto sobre a balança`],["0:00",`Pré-infusão: ${g(a*0.15)}, molhando todo o pó; gire de leve`],[tm(35*k),`Complete até ${g(a*0.5)} em círculos pequenos no centro, sem bater nas ondas do filtro`],[tm(70*k),`Complete até ${g(a*0.75)}`],[tm(100*k),`Complete até ${g(a)} e dê um giro suave para nivelar a cama`],[tm(150*k)+"–"+tm(180*k),"Fim do preparo"]]}, 
+  tip:"Kit iCoffee Linha Barista (HH-MFL23P): chaleira de 300 ml (não elétrica), porta-filtro de fundo plano com filtro tipo cupcake, jarra de 200 ml, 280 g, até 15 g de café. A jarra limita a receita: não passe de 13 a 14 g de café e 220 g de água, senão a bebida transborda. Receita montada pelo Claude a partir das especificações (o fabricante não publica receita). Fundo plano perdoa erros de despejo; se passar de 3:15, moa mais grosso."}); 
+IC.icPour=IC.b75||IC.v60; {const b=M.find(x=>x.id==="b75"),m=M.find(x=>x.id==="icPour");if(b&&m){m.g.fino=[17,21,18];for(const k of Object.keys(b.g))if(m.g[k]==null)m.g[k]=Array.isArray(b.g[k])?b.g[k].slice():b.g[k]}} 
+MOEB.push(["fino","OutIn Fino","port"]);GN.fino="OutIn Fino";MOE.fino="anel";MOEN0.fino="OutIn Fino";
 {const P=[[0,0],[20,1],[30,3],[35,4],[40,6],[45,8],[50,13],[55,14],[62,16],[70,17],[75,18],[82,21],[90,24],[100,28],[110,30],[120,30]];const cv=k=>{if(k>=120)return 30;for(let i=1;i<P.length;i++)if(k<=P[i][0]){const[a,b]=P[i-1],[c,d]=P[i];return Math.round(b+(d-b)*(k-a)/(c-a))}return 30};
  for(const m of M)if(m.g&&m.g.k7&&!m.g.fino){const k=m.g.k7;m.g.fino=[cv(k[0]),cv(k[1]),cv(k[2])]}}
 function finoTxt(v){v=Math.max(0,Math.round(Number(v)||0));return Math.floor(v/3)+"-"+(v%3)}
@@ -2114,7 +2121,7 @@ function cfgPadrao(){
     it("cuppamoka","Wacaco Cuppamoka","coa",{g:"wCup"}),it("pipamoka","Wacaco Pipamoka","coa",{g:"wPip"}),it("aeropress","AeroPress (iCoffee)","pre",{g:"aeropress"}),
     it("prensa","Prensa francesa","pre",{g:"prensa",ex:["pViagem"]}),it("pViagem","Prensa portátil i Cafilas","pre",{ids:["pViagem"]}),it("moka","Moka","ita",{g:"moka"}),
     it("me26","i Cafilas ME2604","esp",{g:"me26"}),it("portatil","iCoffee Barista","esp",{g:"portatil"}),it("nano","OutIn Nano","esp",{g:"nano"}),
-    {k:"clever",n:"Clever",grupo:"coa",src:{g:"clever"},loc:["casa"]},{k:"chemex",n:"Chemex",grupo:"coa",src:{g:"chemex"},loc:["casa"]},{k:"coador",n:"Cafeteira elétrica",grupo:"coa",src:{g:"coador"},loc:["casa"]},
+    {k:"clever",n:"Clever",grupo:"coa",src:{g:"clever"},loc:["casa"]},{k:"chemex",n:"Chemex",grupo:"coa",src:{g:"chemex"},loc:["casa"]},{k:"coador",n:"Cafeteira elétrica",grupo:"coa",src:{g:"coador"},loc:["casa"]},{k:"icPour",n:"Kit iCoffee Barista (pour over)",grupo:"coa",src:{g:"icPour"},loc:["casa","viagem"]},
     {k:"sifao",n:"Sifão",grupo:"",src:{g:"sifao"},loc:["casa"]},{k:"turco",n:"Turco",grupo:"",src:{g:"turco"},loc:["casa"]},{k:"cold",n:"Cold brew",grupo:"",src:{g:"cold"},loc:["casa"]}];
   for(const u of METU)if(!itens.some(i=>i.k===u.id)){const b=M.find(x=>x.id===u.like),gb=b?G(b):"";itens.push({k:u.id,n:u.n,grupo:["me26","portatil","nano","espresso"].includes(gb)?"esp":gb==="moka"?"ita":["prensa","aeropress"].includes(gb)?"pre":"coa",src:{g:u.id},loc:["casa"]})}
   const moes=[...MOEB.map(x=>x[0]),...MOEU.map(u=>u.id)].filter((v,i,a)=>a.indexOf(v)===i).map(k=>{const loc=[];if(k==="m9")loc.push("ipatinga");else if(!LT.moe.includes(k))loc.push("casa");if(LI.moe.includes(k)&&k!=="m9")loc.push("ipatinga");if(LT.moe.includes(k))loc.push("trabalho");if(["r3","pro","fino"].includes(k)||LT.moe.includes(k))loc.push("viagem");return{k,loc}});
@@ -2136,6 +2143,7 @@ if(!CFG||CFG.v!==1)CFG=cfgPadrao();
  for(const b of balLista())if(!CFG.bals[b.id])CFG.bals[b.id]={loc:(CFG.locais.find(l=>l.tipo==="fixo")||{}).id||"",viagem:false}}
 if(!CFG.mig2){const t=CFG.locais.find(l=>l.id==="trabalho");if(t&&t.usaPotesDe==="casa"&&!t.mini){delete t.usaPotesDe;t.pkey="calcPotesTrab";t.mini={de:"casa",cap:30}}CFG.mig2=1}
 const saveCfg=()=>{try{localStorage.setItem("calcCfg",JSON.stringify(CFG))}catch(e){}};
+if(!CFG.itens.some(i=>i.k==="icPour"))CFG.itens.push({k:"icPour",n:"Kit iCoffee Barista (pour over)",grupo:"coa",src:{g:"icPour"},loc:["casa","viagem"]});
 saveCfg();
 const idsOf=i=>{if(!i||!i.src)return[];const a=i.src.ids?i.src.ids.filter(id=>M.some(x=>x.id===id)):idsG(i.src.g).filter(id=>!(i.src.ex||[]).includes(id));const b=a.filter(id=>!CFG.ocultas.includes(id));return b.length?b:a};
 const locById=id=>CFG.locais.find(l=>l.id===id);
@@ -2570,7 +2578,7 @@ function prefCafe(gk,k){const base=(MOEPREF[gk]||[]).slice();if(!k||!["coa","pre
 // ===== Ajuda =====
 const AJ_MET={v60:"Cone com furo grande e ranhuras em espiral. Escoa rápido e dá xícara limpa e aromática, realçando acidez e florais. Pede despejo controlado.",
  joinout:"Cone de silicone dobrável, para viagem. Comporta-se como um cone de furo único: limpo, um pouco menos controlável.",
- b75:"Fundo plano com ondulações (tipo Kalita). Extração mais uniforme e perdoa erros de despejo; xícara doce e equilibrada.",
+ icPour:"Kit portátil 3 em 1 da iCoffee: chaleira, porta-filtro de fundo plano (filtro cupcake) e jarra de 200 ml. Fundo plano extrai por igual e perdoa erros; dose pequena, de até 13 a 14 g.",b75:"Fundo plano com ondulações (tipo Kalita). Extração mais uniforme e perdoa erros de despejo; xícara doce e equilibrada.",
  origami:"Dripper de cerâmica que aceita filtro cônico ou de fundo plano. Escoa rápido; com filtro cônico lembra a V60, com plano lembra a Kalita.",
  melitta:"Fundo reto com furos pequenos: escoa devagar e dá mais corpo. Perdoa bastante.",
  pano:"Filtro de pano deixa passar óleos: corpo maior e sabor mais redondo, sem gosto de papel.",
@@ -2778,7 +2786,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#tBipT")){bipaDestrav
 try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&h[2]>=79&&h[2]<=91&&!["prensa","cold","moka","aeropress","sifao"].includes(G(m))){h[2]=90;h[1]=Math.max(h[1],90);h[0]=Math.min(h[0],86)}}}catch(e){}
 
 // ===== v160: o app confere sozinho se há versão nova (version.txt) e se recarrega; resolve o Bluefy preso em versão antiga =====
-const APPV=162;
+const APPV=163;
 async function checaVersao(){try{if(!/github\.io$/.test(location.hostname))return;
   const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=parseInt((await r.text()).trim(),10);
   if(!(v>APPV))return;const k="calcRecarga"+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
