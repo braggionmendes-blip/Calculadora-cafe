@@ -373,7 +373,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 148 · 09/12/2026 · OutIn Fino com a tabela de moagem do fabricante; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 149 · 09/12/2026 · Viagem pergunta se é nova (limpa o kit) ou a mesma (mantém); sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -2225,6 +2225,7 @@ function renderKit(){cardsLocais();document.querySelectorAll("[data-modo]").forE
   const bt=(id,n,ids,on,attr,rec)=>`<button type="button" ${attr}="${id}" aria-pressed="${on}" class="${rec?"rec":""}">${ids?icKit(ids):svgI(GI[id]||GI.k7)}<span>${esc(n)}</span></button>`;
   if(l.tipo!=="viagem"){const it=itensEm(l.id),mo=moesEm(l.id),ba=balLista().filter(b=>!CFG.balsFora.includes(b.id)&&(CFG.bals[b.id]||{}).loc===l.id);
     kb.innerHTML=`<div class="kitRes"><span><b>${esc(l.n)}</b><br>${it.length} método${it.length===1?"":"s"} · ${mo.length?esc(mo.map(moeNome).join(", ")):"nenhum moedor"}${ba.length?" · balança "+esc(ba.map(b=>b.n).join(", ")):""}</span><button class="lnk" type="button" id="kitAlterar">Alterar</button></div>`;return}
+  if(kitPerg){const b0=balLista().find(b=>b.id===KIT.bal),its=kitItens().map(x=>x[1]);kb.innerHTML=`<div class="kitRes"><span><b>É uma nova viagem ou a mesma?</b><br>Kit escolhido: ${esc([its.join(", ")||"nenhum método",KIT.moe?"moedor "+moeNome(KIT.moe):"sem moedor",b0?"balança "+b0.n:""].filter(Boolean).join(" · "))}</span></div><div class="kitG"><button type="button" id="kitNova"><span>Nova viagem: limpar e escolher de novo</span></button><button type="button" id="kitMesma"><span>Mesma viagem: manter o kit</span></button></div>`;return}
   const o=optViagem(),lim=limV(),REC_V=["joinout","aeropress","portatil","pro","dot"];
   if(kitOk()&&!kitAberto){const b=balLista().find(b=>b.id===KIT.bal);kb.innerHTML=`<div class="kitRes"><span><b>Seu kit de viagem</b><br>${esc(kitItens().map(x=>x[1]).join(", "))} · moedor ${esc(moeNome(KIT.moe))}${b?" · balança "+esc(b.n):""}</span><button class="lnk" type="button" id="kitTrocar">Trocar kit</button></div>`;return}
   kb.innerHTML=`<p class="kitLeg">Monte o kit que vai levar. A linha tracejada marca a recomendação, mas a escolha é sua.</p>
@@ -2236,9 +2237,13 @@ function renderKit(){cardsLocais();document.querySelectorAll("[data-modo]").forE
 function aplicaModo(){trocaPotes();balLocal();
   if(viag()){const ms=kitMoes();if(ms.length===1){st.moe=ms[0];marca("moe")}else if(!ms.includes(st.moe))abrirMoe=true;if(!kitIds().includes(st.met))abrirMet=true}
   renderMetBtns();renderMoeBtns();renderKit();render();try{renderEsc()}catch(e){}try{homeTela()}catch(e){}}
-function setModo(id){MODO=MODO===id?"":id;kitAberto=!!MODO&&ehV()&&!kitOk();aplicaModo()}
+// v149: ao entrar na Viagem com um kit já escolhido, pergunta se é uma nova viagem (limpa o kit) ou a mesma (mantém)
+let kitPerg=false;
+function setModo(id){MODO=MODO===id?"":id;const v=!!MODO&&ehV();kitPerg=v&&!!(KIT.met.length||KIT.esp||KIT.moe||KIT.bal);kitAberto=v&&!kitPerg&&!kitOk();aplicaModo()}
 $("modoBox").addEventListener("click",e=>{const t=e.target;let b;
   if(b=t.closest("[data-modo]")){setModo(b.dataset.modo);return}
+  if(t.closest("#kitNova")){KIT={met:[],esp:"",moe:"",bal:""};kitPerg=false;kitAberto=true;saveModo();aplicaModo();toast("Kit de viagem limpo: escolha o que vai levar");return}
+  if(t.closest("#kitMesma")){kitPerg=false;aplicaModo();return}
   if(t.closest("#kitTrocar")){kitAberto=true;renderKit();return}
   if(t.closest("#kitAlterar")){cfgAbre(["locais",{ed:"locais",id:MODO}]);return}
   if(t.closest("#kitPronto")){kitAberto=false;saveModo();aplicaModo();return}
