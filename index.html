@@ -374,7 +374,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 156 · 10/12/2026 · HiBrew G5 Mini conferido com o manual; Basket Plus começa no 40; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 157 · 10/12/2026 · Bipe de peso toca como mídia primeiro (funciona no silencioso); sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -2743,11 +2743,12 @@ document.addEventListener("click",e=>{if(e.target.closest("#fixBtn,#preNx,#preVo
 function bipPeso(alvo,ag){let via="";
   try{document.body.classList.remove("alvoFlash");void document.body.offsetWidth;document.body.classList.add("alvoFlash");setTimeout(()=>document.body.classList.remove("alvoFlash"),900)}catch(e){}
   if(st.bipe!==false){
-    try{if(T.ac&&T.ac.state==="running"){som(1500,.09,.35);setTimeout(()=>som(1500,.09,.35),140);via="webaudio"}}catch(e){}
-    if(!via&&BIPA){try{const tau=T.au,tocando=tau&&!tau.paused;BIPA.currentTime=0;const pr=BIPA.play();via="midia";
+    // v157: mídia primeiro. O iPhone no silencioso cala o AudioContext mesmo com ele "rodando"; o áudio de mídia toca.
+    if(BIPA&&bipaOk){try{const tau=T.au,tocando=tau&&!tau.paused;BIPA.currentTime=0;const pr=BIPA.play();via="midia";
       // se o iPhone pausar a faixa do tempo para tocar o bipe, ela volta logo em seguida
       if(tocando)BIPA.onended=()=>{try{if(T.run&&!T.pausa&&T.au===tau&&tau.paused&&!T.auFim)tau.play()}catch(_){}};
-      if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}
+      if(pr&&pr.catch)pr.catch(()=>{via="";try{som(1500,.09,.35);setTimeout(()=>som(1500,.09,.35),140)}catch(_){}})}catch(e){}}
+    if(!via){try{if(T.ac){som(1500,.09,.35);setTimeout(()=>som(1500,.09,.35),140);via="webaudio"}}catch(e){}}}
   vibra(80);
   try{const L=JSON.parse(localStorage.getItem("calcBipLog")||"[]");L.push({d:new Date().toISOString(),alvo,ag:Math.round(ag*10)/10,via:via||"sem som",ac:T.ac?T.ac.state:"nenhum",bipa:bipaOk});localStorage.setItem("calcBipLog",JSON.stringify(L.slice(-30)))}catch(e){}}
 
