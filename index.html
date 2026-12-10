@@ -374,7 +374,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 151 · 09/12/2026 · Mini pote na viagem; Tiger (7 g) no mini pote e Unique Espresso no Airscape; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 152 · 09/12/2026 · Dica da Nano com a posição do Fino da tabela da OutIn; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -891,7 +891,7 @@ const G=m=>m.grp||m.id, vn=m=>m.rn||(m.grp?m.n.replace(/^[^·]*·\s*/,""):"Recei
  M.push(
  {id:"nano",rn:"Café moído (cesto pressurizado)",n:"OutIn Nano",cls:"Fina",dose:true,tank:true,q:8,qs:0.5,r:[4,10,6.5,0.5],temp:TN,tempo:"cerca de 4:00 com água fria",g:gN,
   steps:(c,a)=>[["Preparo",`Coloque ${f(c,1)} g de café moído no cesto pressurizado da Nano, nivele e compacte de leve`],["Preparo",`Encha o reservatório com ${f(a)} ml de água (máximo 80 ml). Água já quente encurta o aquecimento e poupa a bateria`],["0:00","Monte a Nano, coloque sobre a xícara e ligue no aquecimento automático"],["3:20","Com água fria, a extração começa quando a água chega a cerca de 92 °C (com água quente, bem antes)"],["4:00","Fim da extração: a bebida sai com cerca de "+f(Math.max(0,a-2*c))+" ml"]],
-  tip:"OutIn Nano: 20 bar, reservatório de até 80 ml, aquece até cerca de 92 °C em cerca de 200 s, bateria de 2.500 mAh (até 5 extrações aquecendo a água; com água quente, bem mais). O cesto pressurizado leva 7 a 8 g. No Fino, a OutIn indica começar no 2-1."},
+  tip:"OutIn Nano: 20 bar, reservatório de até 80 ml, aquece até cerca de 92 °C em cerca de 200 s, bateria de 2.500 mAh (até 5 extrações aquecendo a água; com água quente, bem mais). O cesto pressurizado leva 7 a 8 g. No Fino, a tabela da OutIn indica a posição 2 (faixa 1-2 a 2-2)."},
  {id:"nanoBp",grp:"nano",rn:"Basket Plus (dose dupla) · receita do Jeff",n:"OutIn Nano",cls:"Fina",dose:true,tank:true,q:16,qs:0.5,r:[3,5,4.375,0.0625],temp:TN,tempo:"cerca de 4:00 com água fria",g:gNb,
   steps:(c,a)=>[["Preparo",`Coloque ${f(c,1)} g de café moído no Basket Plus, faça o WDT, nivele e compacte firme`],["Preparo",`Encha o reservatório com ${f(a)} ml de água (máximo 80 ml). Água já quente encurta o aquecimento e poupa a bateria`],["0:00","Encaixe o Basket Plus na Nano, coloque sobre a xícara aquecida e ligue no aquecimento automático"],["3:20","Com água fria, a extração começa quando a água chega a cerca de 92 °C (com água quente, bem antes)"],["4:00","Fim da extração: a bebida sai com cerca de "+f(Math.max(0,a-2*c))+" ml"]],
   tip:"O Basket Plus é o cesto sem pressurização feito para a Nano: leva 16 a 18 g (até 20 g em torra clara a média). Moa um pouco mais grosso que para outras máquinas, porque moagem fina demais trava o cesto. Torras claras sofrem com os 92 °C; prefira médias. Se sair rápido e aguado, moa mais fino; se travar, mais grosso."},
