@@ -373,7 +373,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 147 · 09/12/2026 · Viagem com 2 potes: Airscape para espresso e pote do coado; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 148 · 09/12/2026 · OutIn Fino com a tabela de moagem do fabricante; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -885,8 +885,8 @@ const G=m=>m.grp||m.id, vn=m=>m.rn||(m.grp?m.n.replace(/^[^·]*·\s*/,""):"Recei
   steps:(c,a)=>[["Preparo","Encaixe a cápsula no adaptador de cápsula (o que tem a agulha)"],["Preparo",`Encha o reservatório com ${f(a)} ml de água: 25 ml ristretto, 40 ml espresso, até 50 ml lungo`],["0:00","Monte o adaptador, coloque a máquina no suporte sobre a xícara, ligue e aperte o botão"],["2:30","Extração automática (com água já quente, bem antes)"],["3:00","Fim: retire e descarte a cápsula com cuidado, ela sai quente"]],
   tip:"Cápsula não usa moedor nem balança de café. A caixa diz que a máquina aceita cápsulas e café moído; confira no manual quais cápsulas o adaptador recebe."});}
 // ===== OutIn Nano (espresso portátil): café moído no cesto pressurizado, Basket Plus e cápsula Nespresso =====
-{const gN={k7:[35,45,40],r3:[25,45,35],pro:[18,32,25],oster:[1,3,1,'Pode não chegar à finura de espresso'],mongdio:[3,9,6,'Pode não chegar à finura de espresso'],icoffee:[2,7,5,'Pode não chegar à finura de espresso'],hibrew:[45,62,53],fino:[7,9,7]},
-  gNb={...gN,fino:[6,9,7],pro:[18,22,20]},TN="Aquece sozinha até cerca de 92 °C (cerca de 3:20 com água fria)";
+{const gN={k7:[35,45,40],r3:[25,45,35],pro:[18,32,25],oster:[1,3,1,'Pode não chegar à finura de espresso'],mongdio:[3,9,6,'Pode não chegar à finura de espresso'],icoffee:[2,7,5,'Pode não chegar à finura de espresso'],hibrew:[45,62,53],fino:[5,8,6]},
+  gNb={...gN,fino:[4,8,6],pro:[18,22,20]},TN="Aquece sozinha até cerca de 92 °C (cerca de 3:20 com água fria)";
  M.push(
  {id:"nano",rn:"Café moído (cesto pressurizado)",n:"OutIn Nano",cls:"Fina",dose:true,tank:true,q:8,qs:0.5,r:[4,10,6.5,0.5],temp:TN,tempo:"cerca de 4:00 com água fria",g:gN,
   steps:(c,a)=>[["Preparo",`Coloque ${f(c,1)} g de café moído no cesto pressurizado da Nano, nivele e compacte de leve`],["Preparo",`Encha o reservatório com ${f(a)} ml de água (máximo 80 ml). Água já quente encurta o aquecimento e poupa a bateria`],["0:00","Monte a Nano, coloque sobre a xícara e ligue no aquecimento automático"],["3:20","Com água fria, a extração começa quando a água chega a cerca de 92 °C (com água quente, bem antes)"],["4:00","Fim da extração: a bebida sai com cerca de "+f(Math.max(0,a-2*c))+" ml"]],
@@ -2095,10 +2095,10 @@ const MOEN=new Proxy({},{get:(o,k)=>moeNome(k)});
 
 // ===== OutIn Fino: anel externo, números de 0 a 10 com 3 passos cada; o app guarda passos (número×3 + passo) e mostra "2-1" =====
 GI.fino=GI.hibrew;IC.nano=IC.portatil;MOEB.push(["fino","OutIn Fino","port"]);GN.fino="OutIn Fino";MOE.fino="anel";MOEN0.fino="OutIn Fino";
-{const P=[[0,0],[20,2],[30,4],[40,7],[45,9],[55,14],[62,18],[75,21],[90,25],[105,29],[120,30]];const cv=k=>{if(k>=120)return 30;for(let i=1;i<P.length;i++)if(k<=P[i][0]){const[a,b]=P[i-1],[c,d]=P[i];return Math.round(b+(d-b)*(k-a)/(c-a))}return 30};
+{const P=[[0,0],[20,1],[30,3],[35,4],[40,6],[45,8],[50,13],[55,14],[62,16],[70,17],[75,18],[82,21],[90,24],[100,28],[110,30],[120,30]];const cv=k=>{if(k>=120)return 30;for(let i=1;i<P.length;i++)if(k<=P[i][0]){const[a,b]=P[i-1],[c,d]=P[i];return Math.round(b+(d-b)*(k-a)/(c-a))}return 30};
  for(const m of M)if(m.g&&m.g.k7&&!m.g.fino){const k=m.g.k7;m.g.fino=[cv(k[0]),cv(k[1]),cv(k[2])]}}
 function finoTxt(v){v=Math.max(0,Math.round(Number(v)||0));return Math.floor(v/3)+"-"+(v%3)}
-function finoZona(v){v=Number(v)||0;return v<3?"mais fino que espresso":v<9?"espresso (1-0 a 2-2; na Nano, 2-1 a 3-0)":v<18?"moka e AeroPress (3-0 a 5-2)":"coado e prensa (6-0 a 10-0)"}
+function finoZona(v){v=Number(v)||0;return v<3?"mais fino que espresso":v<9?"espresso (1-0 a 3-0; na OutIn Nano, 1-2 a 2-2)":v<18?"moka (3-0 a 6-0) e média-fina":v<27?"coado (6-0 a 10-0)":"prensa francesa (9-0 a 10-0)"}
 // --- padrão: o que já estava configurado no app (listas do trabalho e de Ipatinga, kit de viagem, balanças) ---
 function cfgPadrao(){
   let LT={met:["pViagem","fluire01","aeropress"],moe:["mongdio"]},LI={met:["v60","prensa"],moe:["oster","m9"]},BL={mchef:"ipatinga",ck2150:"ipatinga"};
@@ -2556,7 +2556,7 @@ const MOEINFO={
  oster:{perfil:"Elétrico de mesa, 18 níveis. Mói rápido e muito café de uma vez; menos uniforme que os manuais.",cafes:"Qualquer café para moagem grossa.",metodos:"Prensa e cold brew em quantidade.",fonte:"Fabricante (Oster)"},
  mongdio:{perfil:"Elétrico portátil com mó cerâmica e 38 ajustes. Prático; uniformidade de moedor de entrada.",cafes:"Cafés do dia a dia.",metodos:"Coados (Melitta no 20 ficou ótimo) e prensa.",fonte:"Seu uso"},
  icoffee:{perfil:"Elétrico portátil com 30 ajustes. Números do app provisórios.",cafes:"Cafés do dia a dia.",metodos:"Coados e prensa.",fonte:"—"},
- fino:{perfil:"Elétrico portátil, mó cônica de 38 mm com 7 pontas em aço 420 e rolamento duplo. Moagem muito uniforme, com poucos finos e quase nenhuma retenção; silencioso. O anel externo tem números de 0 a 10 com 3 passos cada (2-1 = número 2, passo 1).",cafes:"Qualquer torra no coado; no espresso, torras médias rendem mais na Nano e na iCoffee.",metodos:"Pela OutIn: espresso 1-0 a 2-2, OutIn Nano 2-1 a 3-0, moka 3-0 a 5-2, AeroPress 2-0 a 6-2, sifão 3-2 a 7-2, coado e prensa 6-0 a 10-0. Mói até 25 g por vez.",fonte:"OutIn e análises (The Way to Coffee, Coffeeness)"}};
+ fino:{perfil:"Elétrico portátil, mó cônica de 38 mm com 7 pontas em aço 420 e rolamento duplo. Moagem muito uniforme, com poucos finos e quase nenhuma retenção; silencioso. O anel externo tem números de 0 a 10 com 3 passos cada (2-1 = número 2, passo 1).",cafes:"Qualquer torra no coado; no espresso, torras médias rendem mais na Nano e na iCoffee.",metodos:"Tabela do fabricante: espresso 1-0 a 3-0 (OutIn Nano 1-2 a 2-2, posição 2), moka 3-0 a 6-0, média-fina 2-0 a 7-0, sifão 3-2 a 8-0, coado 6-0 a 10-0 (posição 6 no V60 e Chemex), prensa francesa 9-0 a 10-0 (posição 10). Mói até 25 g por vez.",fonte:"Tabela de moagem da OutIn que veio com o Fino (dez/2026)"}};
 // sugestão de moedor considera o perfil do café: claros e ácidos pedem equilíbrio e camadas (K7); doces e encorpados pedem o Blade R3
 function prefCafe(gk,k){const base=(MOEPREF[gk]||[]).slice();if(!k||!["coa","pre"].includes(gk))return base;
   const claro=["Clara","Média-clara"].includes(k.torra)||(+k.acidez||0)>=8,doce=["Média","Média-escura","Escura"].includes(k.torra)||(+k.corpo||0)>=8||(+k.docura||0)>=8;
