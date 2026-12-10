@@ -374,7 +374,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 159 · 10/12/2026 · HiBrew G5 Mini: coado com padrão 90; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 160 · 10/12/2026 · O app confere e baixa sozinho a versão nova (Bluefy); sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -2776,6 +2776,14 @@ document.addEventListener("click",e=>{if(e.target.closest("#tBipT")){bipaDestrav
 
 // v159: no HiBrew G5 Mini o coado tem padrão 90 (pedido do Jeff, 10/12/2026: no 85 a cama ficou com muitos finos)
 try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&h[2]>=79&&h[2]<=91&&!["prensa","cold","moka","aeropress","sifao"].includes(G(m))){h[2]=90;h[1]=Math.max(h[1],90);h[0]=Math.min(h[0],86)}}}catch(e){}
+
+// ===== v160: o app confere sozinho se há versão nova (version.txt) e se recarrega; resolve o Bluefy preso em versão antiga =====
+const APPV=160;
+async function checaVersao(){try{if(!/github\.io$/.test(location.hostname))return;
+  const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=parseInt((await r.text()).trim(),10);
+  if(!(v>APPV))return;const k="calcRecarga"+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
+  toast("Atualizando para a versão "+v+"…");setTimeout(()=>location.replace(location.pathname+"?v="+v),800)}catch(e){}}
+checaVersao();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checaVersao()});
 </script>
 
 </body>
