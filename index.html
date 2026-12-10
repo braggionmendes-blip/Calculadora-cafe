@@ -374,7 +374,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 157 · 10/12/2026 · Bipe de peso toca como mídia primeiro (funciona no silencioso); sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 158 · 10/12/2026 · Bipe no alvo do espresso (3× a dose), aviso na tela e botão Testar bipe do peso; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -583,7 +583,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
     </div>
     <div class="facts" id="facts"></div>
     <p class="aviso" id="novoAviso" hidden></p>
-    <div class="sh"><h2>Passo a passo</h2><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><label class="unk" for="tBipe"><input type="checkbox" id="tBipe"> Com bipe</label><button class="btn" id="bConn" type="button" hidden>Conectar balança</button><span class="bchip" id="bOn" hidden><i></i><span id="bW">0,0 g</span></span><button class="btn" id="bTara" type="button" hidden>Tara</button><button class="btn" id="bDiag" type="button" hidden>Copiar dados da balança</button><button class="btn pri" id="tStart" type="button">Bora fazer esse café</button></div></div>
+    <div class="sh"><h2>Passo a passo</h2><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><label class="unk" for="tBipe"><input type="checkbox" id="tBipe"> Com bipe</label><button class="btn" id="tBipT" type="button">Testar bipe do peso</button><button class="btn" id="bConn" type="button" hidden>Conectar balança</button><span class="bchip" id="bOn" hidden><i></i><span id="bW">0,0 g</span></span><button class="btn" id="bTara" type="button" hidden>Tara</button><button class="btn" id="bDiag" type="button" hidden>Copiar dados da balança</button><button class="btn pri" id="tStart" type="button">Bora fazer esse café</button></div></div>
     <p class="cres" id="bArm" hidden style="margin:-4px 0 0"></p>
     <div class="bprev" id="bPrev" hidden></div>
     <ol class="steps" id="steps"></ol>
@@ -2690,7 +2690,7 @@ try{accCustom()}catch(e){}
 // ===== Espresso com balança: o tempo começa na 1ª gota e para quando o peso estabiliza (v132) =====
 const ESPG=["espresso","me26","portatil","nano"];
 function espAuto(){try{const m=cur();return ESPG.includes(G(m))&&!m.cap&&BAL.on&&BAL.w!=null}catch(e){return false}}
-function desarma(){T.arm=false;$("tStart").classList.remove("armado");$("tStart").textContent="Bora fazer esse café"}
+function desarma(){T.arm=false;T.espBip=false;$("tStart").classList.remove("armado");$("tStart").textContent="Bora fazer esse café"}
 $("tStart").onclick=e=>{
   if(T.arm){desarma();BAL.autoBase=true;iniciar(0);T.esp={max:0,tUp:Date.now()};return}
   if(!espAuto())return iniciar(e);
@@ -2701,6 +2701,8 @@ $("tStart").onclick=e=>{
 {const bp=balPeso;balPeso=function(){bp.apply(this,arguments);try{
   const net=(BAL.w??0)-(BAL.base||0),now=Date.now();
   if(T.arm&&!T.run&&net>=0.3){desarma();BAL.autoBase=true;iniciar(0);T.esp={max:net,tUp:now};return}
+  // v158: no espresso, bipe ao chegar no alvo da xícara (3 vezes a dose: 48 g para 16 g)
+  if(T.run&&T.esp&&!T.espBip){let al=0;try{al=Math.round(calc(cur()).c*3)}catch(_){}if(al>0&&net>=al-0.5){T.espBip=true;bipPeso(al,net)}}
   if(T.run&&T.esp){if(net>T.esp.max+0.2){T.esp.max=net;T.esp.tUp=now}
     else if(T.esp.max>=5&&now-T.esp.tUp>=3000&&!T.pausa){const t=Math.max(0,Math.round(decorrido()-(now-T.esp.tUp)/1000)),g=T.esp.max;T.esp=null;
       T.ultShot={g,t,d:Date.now()};$("tStop").click();setTimeout(()=>toast(`Extração: ${f(g,1)} g em ${t} s`),300)}}}catch(e){}}}
@@ -2740,7 +2742,7 @@ function bipaWav(){const SR=16000,len=.42,n=Math.ceil(len*SR),d=new Uint8Array(4
 function bipaDestrava(){try{if(!BIPA){BIPA=new Audio(bipaWav());BIPA.preload="auto";BIPA.setAttribute("playsinline","")}
   if(bipaOk)return;BIPA.muted=true;const pr=BIPA.play();if(pr&&pr.then)pr.then(()=>{BIPA.pause();BIPA.currentTime=0;BIPA.muted=false;bipaOk=true}).catch(()=>{BIPA.muted=false})}catch(e){}}
 document.addEventListener("click",e=>{if(e.target.closest("#fixBtn,#preNx,#preVolta,#bCafe,#bConn,#bTara,#ajFim,#tPause,#tSom,#tStart,#kitPronto"))bipaDestrava()},true);
-function bipPeso(alvo,ag){let via="";
+function bipPeso(alvo,ag){let via="";try{if(alvo>0)toast(`Alvo de ${f(alvo,0)} g atingido`)}catch(e){}
   try{document.body.classList.remove("alvoFlash");void document.body.offsetWidth;document.body.classList.add("alvoFlash");setTimeout(()=>document.body.classList.remove("alvoFlash"),900)}catch(e){}
   if(st.bipe!==false){
     // v157: mídia primeiro. O iPhone no silencioso cala o AudioContext mesmo com ele "rodando"; o áudio de mídia toca.
@@ -2768,6 +2770,9 @@ try{if(!localStorage.getItem("calcV151mini")){
 
 // ===== v156: HiBrew G5 Mini conferido com o manual (espresso 0-60, moka 61-80, coado 81-90, prensa 91-100). Espresso nunca passa de 60; Basket Plus começa no 40 =====
 try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&["portatil","nano","espresso","me26"].includes(G(m))&&h[1]>60){h[1]=60;if(h[2]>60)h[2]=60}}}catch(e){}
+
+// v158: botão para testar o bipe de peso fora do preparo (isola som de detecção)
+document.addEventListener("click",e=>{if(e.target.closest("#tBipT")){bipaDestrava();setTimeout(()=>{const v=st.bipe;st.bipe=true;bipPeso(0,0);st.bipe=v;toast("Teste: tocou o bipe duplo? Se sim, o som está ok")},350)}});
 </script>
 
 </body>
