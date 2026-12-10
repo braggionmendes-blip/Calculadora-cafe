@@ -374,7 +374,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 158 · 10/12/2026 · Bipe no alvo do espresso (3× a dose), aviso na tela e botão Testar bipe do peso; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 159 · 10/12/2026 · HiBrew G5 Mini: coado com padrão 90; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -2773,6 +2773,9 @@ try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&["portatil","nano","espresso
 
 // v158: botão para testar o bipe de peso fora do preparo (isola som de detecção)
 document.addEventListener("click",e=>{if(e.target.closest("#tBipT")){bipaDestrava();setTimeout(()=>{const v=st.bipe;st.bipe=true;bipPeso(0,0);st.bipe=v;toast("Teste: tocou o bipe duplo? Se sim, o som está ok")},350)}});
+
+// v159: no HiBrew G5 Mini o coado tem padrão 90 (pedido do Jeff, 10/12/2026: no 85 a cama ficou com muitos finos)
+try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&h[2]>=79&&h[2]<=91&&!["prensa","cold","moka","aeropress","sifao"].includes(G(m))){h[2]=90;h[1]=Math.max(h[1],90);h[0]=Math.min(h[0],86)}}}catch(e){}
 </script>
 
 </body>
