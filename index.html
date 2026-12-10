@@ -10,7 +10,8 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}body.alvoFlash #tmr,body.alvoFlash #steps .blive{animation:alvoF .9s ease-out}@keyframes alvoF{0%{background:#2e7d32;color:#fff}100%{}}
+</style>
 <title>Calculadora de Extração</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Permanent+Marker&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -373,7 +374,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 149 · 09/12/2026 · Viagem pergunta se é nova (limpa o kit) ou a mesma (mantém); sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 150 · 09/12/2026 · Bipe no peso de cada despejo volta a tocar no iPhone, com clarão verde; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -1394,7 +1395,7 @@ function balPeso(){const w=BAL.w,now=Date.now(),ant=BAL.ult;BAL.ult=w;$("bW").te
   if(!T.run){balDetecta(w,now)}
   else{const ag=w-BAL.base,al=balAlvos(T.steps||CUR).filter(x=>x!=null);try{BAL.rec.push([decorrido(),ag])}catch(e){}
     // Bipe ao atingir cada peso da receita: alerta para olhar o fluxo e não a balança
-    for(const a of al)if(!BAL.bip.has(a)&&ag>=a-0.5){BAL.bip.add(a);if(st.bipe!==false){som(1500,.09,.35);setTimeout(()=>som(1500,.09,.35),140)}vibra(80)}}
+    for(const a of al)if(!BAL.bip.has(a)&&ag>=a-0.5){BAL.bip.add(a);bipPeso(a,ag)}}
   balTela()}
 setInterval(()=>{try{if(BAL.on&&!T.run&&BAL.w!=null){const now=Date.now(),u=BAL.hist[BAL.hist.length-1];if(!u||now-u.t>=350){balDetecta(BAL.w,now);balTela()}}else if(BAL.on&&!T.run&&BAL.fim)balTela()}catch(e){}},400);
 // Início automático: espera a balança ficar estável, detecta o peso subindo e só confirma quando subir mais do que o café da receita poderia pesar.
@@ -2725,6 +2726,30 @@ balPickTela=function(){const l=locObj(),L=balLista().filter(b=>balPerm(b.id));
   $("balPick").innerHTML=`<div class="balMin">${L.map(b=>`<button type="button" data-bl="${b.id}" aria-pressed="${b.id===balSel().id}">${esc(b.n)}</button>`).join("")}</div><p class="balMinH">Cadastrar ou mudar o local de uma balança: Configurações › Balanças</p>`};
 render();
 if('serviceWorker' in navigator&&!window.Capacitor){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+
+// ===== v150: bipe ao atingir o peso do despejo, à prova do iPhone =====
+// O bipe antigo usava só o AudioContext, que o iOS deixa suspenso sem toque na tela (início automático pela balança)
+// ou depois que a faixa de bipes do tempo começa. Agora: AudioContext se estiver rodando; senão, um áudio de mídia
+// próprio (destravado no toque de Conectar/Iniciar); e sempre um clarão verde na tela do cronômetro.
+var BIPA=null,bipaOk=false;
+function bipaWav(){const SR=16000,len=.42,n=Math.ceil(len*SR),d=new Uint8Array(44+n);d.fill(128,44);
+  const tom=(t0,dur)=>{const a=Math.floor(t0*SR),b=Math.min(n,a+Math.floor(dur*SR));for(let i=a;i<b;i++){const k=(i-a)/SR,env=Math.min(1,k/.004,(dur-k)/.01);const x=Math.tanh(4*Math.sin(2*Math.PI*1500*k))/Math.tanh(4);d[44+i]=Math.max(0,Math.min(255,128+Math.round(x*120*env)))}};
+  tom(0,.12);tom(.2,.12);
+  const v=new DataView(d.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)d[o+i]=t.charCodeAt(i)};w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);
+  return URL.createObjectURL(new Blob([d],{type:"audio/wav"}))}
+function bipaDestrava(){try{if(!BIPA){BIPA=new Audio(bipaWav());BIPA.preload="auto";BIPA.setAttribute("playsinline","")}
+  if(bipaOk)return;BIPA.muted=true;const pr=BIPA.play();if(pr&&pr.then)pr.then(()=>{BIPA.pause();BIPA.currentTime=0;BIPA.muted=false;bipaOk=true}).catch(()=>{BIPA.muted=false})}catch(e){}}
+document.addEventListener("click",e=>{if(e.target.closest("#fixBtn,#preNx,#preVolta,#bCafe,#bConn,#bTara,#ajFim,#tPause,#tSom,#tStart,#kitPronto"))bipaDestrava()},true);
+function bipPeso(alvo,ag){let via="";
+  try{document.body.classList.remove("alvoFlash");void document.body.offsetWidth;document.body.classList.add("alvoFlash");setTimeout(()=>document.body.classList.remove("alvoFlash"),900)}catch(e){}
+  if(st.bipe!==false){
+    try{if(T.ac&&T.ac.state==="running"){som(1500,.09,.35);setTimeout(()=>som(1500,.09,.35),140);via="webaudio"}}catch(e){}
+    if(!via&&BIPA){try{const tau=T.au,tocando=tau&&!tau.paused;BIPA.currentTime=0;const pr=BIPA.play();via="midia";
+      // se o iPhone pausar a faixa do tempo para tocar o bipe, ela volta logo em seguida
+      if(tocando)BIPA.onended=()=>{try{if(T.run&&!T.pausa&&T.au===tau&&tau.paused&&!T.auFim)tau.play()}catch(_){}};
+      if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}
+  vibra(80);
+  try{const L=JSON.parse(localStorage.getItem("calcBipLog")||"[]");L.push({d:new Date().toISOString(),alvo,ag:Math.round(ag*10)/10,via:via||"sem som",ac:T.ac?T.ac.state:"nenhum",bipa:bipaOk});localStorage.setItem("calcBipLog",JSON.stringify(L.slice(-30)))}catch(e){}}
 </script>
 
 </body>
