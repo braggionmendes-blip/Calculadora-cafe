@@ -374,7 +374,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 150 · 09/12/2026 · Bipe no peso de cada despejo volta a tocar no iPhone, com clarão verde; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 151 · 09/12/2026 · Mini pote na viagem; Tiger (7 g) no mini pote e Unique Espresso no Airscape; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -1616,7 +1616,7 @@ function potesKey(k){if(k===LOCPOT)return JSON.parse(JSON.stringify(POT));try{co
 function potesKeys(){const ks=new Set(["calcPotes"]);try{for(const l of CFG.locais)if(l.pkey)ks.add(l.pkey)}catch(e){}return[...ks]}
 function potesTodos(){const o={};for(const k of potesKeys()){const v=potesKey(k);if(v&&Array.isArray(v.p))o[k]=v}return o}
 function cheios(v){return v&&Array.isArray(v.p)?v.p.filter(Boolean).length:0}
-function gravaPotes(m){for(const[k,v]of Object.entries(m)){if(!/^calcPotes[A-Za-z]*$/.test(k)||!v||!Array.isArray(v.p))continue;localStorage.setItem(k,JSON.stringify(v))}loadPot();if(ehV&&ehV())POT.n=2;potSel=-1;usoPote=-1}
+function gravaPotes(m){for(const[k,v]of Object.entries(m)){if(!/^calcPotes[A-Za-z]*$/.test(k)||!v||!Array.isArray(v.p))continue;localStorage.setItem(k,JSON.stringify(v))}loadPot();if(ehV&&ehV())POT.n=3;potSel=-1;usoPote=-1}
 const bkData=()=>JSON.stringify({app:"calculadora-extracao",versao:1,data:new Date().toISOString().slice(0,10),receitas:REC,cafes:CAF,moagens:st.gr,potes:potesKey("calcPotes"),potesLoc:potesTodos(),avaliacoes:AVAL,config:cfgTodos()});
 $("bkCopiar").onclick=()=>{const t=bkData();$("bkTxt").value=t;
   const sel=()=>{$("bkTxt").focus();$("bkTxt").select();toast("Selecionei o texto: toque em Copiar")};
@@ -2177,9 +2177,9 @@ function trocaPotes(){const l=locObj(),d=dispLoc(),acc=d.star||d.lotos||accCuAqu
     if(st.acc&&!(d[st.acc]||accTem(st.acc)))st.acc="";st.accX=(st.accX||[]).filter(accTem);if(!pen&&st.pen)st.pen.on=false;if(!d.sd&&st.sd)st.sd.on=false;
     if(st.pen&&pen&&penCu()){if(!accTem(st.pen.sel)){st.pen.sel=d.inox?"inox":d.kit?"300":(CFG.pens.find(a=>a.fn&&accAqui(a))||{k:"inox"}).k;st.pen.esc=false}}else if(st.pen&&pen){if(st.pen.sel==="inox"&&!d.inox){st.pen.sel="300";st.pen.esc=false}else if(st.pen.sel!=="inox"&&!d.kit){st.pen.sel="inox";st.pen.esc=false}}}
   try{const ps=$("pSel");if(ps)ps.value=st.pen.sel;if(typeof syncPick==="function")syncPick("pSel")}catch(e){}
-  {const lb=document.querySelector("#potPanel .lbl");if(lb)lb.textContent=ehV()?`Potes de viagem: ${l.pote||"pote 1"} para espresso e pote do coado`:l&&l.mini?`Mini potes (até ${POTCAP} g), abastecidos dos potes de ${(locById(l.mini.de)||{}).curto||""}`:l?(l.usaPotesDe?`Potes de ${(locById(l.usaPotesDe)||{}).curto||""}`:`Potes de ${l.curto}`):"Meus potes de café aberto"}
+  {const lb=document.querySelector("#potPanel .lbl");if(lb)lb.textContent=ehV()?`Potes de viagem: ${l.pote||"pote 1"} para espresso, pote do coado e mini pote`:l&&l.mini?`Mini potes (até ${POTCAP} g), abastecidos dos potes de ${(locById(l.mini.de)||{}).curto||""}`:l?(l.usaPotesDe?`Potes de ${(locById(l.usaPotesDe)||{}).curto||""}`:`Potes de ${l.curto}`):"Meus potes de café aberto"}
   const src=l&&l.usaPotesDe?locById(l.usaPotesDe)||l:l;const k=!src?"calcPotes":(src.pkey||("calcPotes_"+src.id));
-  if(LOCPOT===k){if(ehV())POT.n=2;viagCafe();return}LOCPOT=k;Object.assign(POT,{n:src&&src.mini?3:5,p:[],g:[],u:[],h:[],log:[],t:[]});loadPot();if(ehV())POT.n=2;usoPote=-1;potSel=-1;potArm=-1;try{renderPotes()}catch(e){}viagCafe()}
+  if(LOCPOT===k){if(ehV())POT.n=3;viagCafe();return}LOCPOT=k;Object.assign(POT,{n:src&&src.mini?3:5,p:[],g:[],u:[],h:[],log:[],t:[]});loadPot();if(ehV())POT.n=3;usoPote=-1;potSel=-1;potArm=-1;try{renderPotes()}catch(e){}viagCafe()}
 // Na viagem (v147): dois potes. Pote 1 (Airscape) = espresso; pote 2 = coado e demais métodos. O café segue o método escolhido.
 let viagG=false;function viagCafe(){if(!ehV()||viagG)return;let i=0;try{i=grpDe(G(cur()))==="esp"?0:1}catch(e){i=0}
   const ok=j=>{const x=POT.p[j];return x&&!ISD(x)&&CAF.some(c=>c.id===x)};if(!ok(i)){if(ok(1-i))i=1-i;else return}const v=POT.p[i],k=CAF.find(c=>c.id===v);
@@ -2210,9 +2210,9 @@ function miniTransfere(){const l=locObj();if(!l||!l.mini)return;const o=potesDe(
     POT.tr[i]=g}
   try{localStorage.setItem(LOCPOT,JSON.stringify(POT))}catch(e){}if(msg.length)toast(msg.join(". "));try{renderPotes()}catch(e){}}
 {const sp=savePot;savePot=function(){sp();const l=locObj();if(l&&l.mini){clearTimeout(miniT);miniT=setTimeout(miniTransfere,1500)}}}
-{const rpv=renderPotes;renderPotes=function(){if(ehV())POT.n=2;rpv();if(!ehV())return;const nm=((locObj()||{}).pote||"Pote de viagem")+" · espresso",n2="Pote do coado";
-  const tr=el=>{if(!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/Pote [12]\b/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Pote 1\b/g,nm).replace(/Pote 2\b/g,n2)};
-  ["potGrid","potes","pOrdem"].forEach(id=>tr($(id)));[...$("poteSel").options].forEach(o=>o.textContent=o.textContent.replace(/Pote 1\b/,nm).replace(/Pote 2\b/,n2));setTimeout(viagCafe,0)}}
+{const rpv=renderPotes;renderPotes=function(){if(ehV())POT.n=3;rpv();if(!ehV())return;const nm=((locObj()||{}).pote||"Pote de viagem")+" · espresso",n2="Pote do coado",n3="Mini pote";
+  const tr=el=>{if(!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(/Pote [123]\b/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/Pote 1\b/g,nm).replace(/Pote 2\b/g,n2).replace(/Pote 3\b/g,n3)};
+  ["potGrid","potes","pOrdem"].forEach(id=>tr($(id)));[...$("poteSel").options].forEach(o=>o.textContent=o.textContent.replace(/Pote 1\b/,nm).replace(/Pote 2\b/,n2).replace(/Pote 3\b/,n3));setTimeout(viagCafe,0)}}
 // --- cartões de local na página Café ---
 const LIC={casa:'<path d="M10 30L32 12l22 18"/><path d="M16 26v24h32V26"/><path d="M28 50V38h8v12"/>',trabalho:'<rect x="10" y="14" width="44" height="28" rx="3"/><path d="M26 42v8M38 42v8M20 50h24"/><path d="M40 22h6v6"/>',
   mala:'<rect x="10" y="20" width="44" height="30" rx="5"/><path d="M24 20v-6h16v6"/><path d="M10 32h44"/><path d="M20 50v4M44 50v4"/>',local:'<path d="M32 56s-16-16-16-28a16 16 0 0 1 32 0c0 12-16 28-16 28z"/><circle cx="32" cy="28" r="6"/>'};
@@ -2431,7 +2431,7 @@ const TELAS_C={
    ${cIt_('data-cn="receitas"',CI.receita,"Minhas receitas",REC.length+" salva"+(REC.length===1?"":"s"))}
    <button class="btn pri" id="pfMail" style="padding:13px">Enviar minhas receitas para o meu e-mail</button><p class="cHint">Abre o seu app de e-mail com as receitas escritas, prontas para enviar.</p>`],
  receitas:()=>["Minhas receitas",REC.length?REC.map((r,i)=>`<div class="cCard"><b>${esc(r.nome)}</b><span class="cHint">${esc(recTxt(r).split("\n").slice(1).join(" · "))}</span></div>`).join(""):`<p class="cHint">Nenhuma receita salva. No preparo, use Salvar receita.</p>`],
- locais:()=>["Locais",`<button class="cAdd" data-cnovo="locais">+ Adicionar local</button>`+CFG.locais.map(l=>cIt_(`data-ced="locais|${esc(l.id)}"`,LIC[l.ic]||LIC.local,l.n,l.tipo==="viagem"?`Viagem: kit de até ${limDe(l).metodos} métodos · 2 potes (${l.pote||"espresso"} e coado)`:`${itensEm(l.id).length} método${itensEm(l.id).length===1?"":"s"} · ${moesEm(l.id).length} moedor${moesEm(l.id).length===1?"":"es"} · ${l.mini?potN(l)+" mini potes de até "+l.mini.cap+" g, abastecidos de "+((locById(l.mini.de)||{}).curto||""):l.usaPotesDe?"usa os potes de "+((locById(l.usaPotesDe)||{}).curto||""):potN(l)+" potes"}`)).join("")],
+ locais:()=>["Locais",`<button class="cAdd" data-cnovo="locais">+ Adicionar local</button>`+CFG.locais.map(l=>cIt_(`data-ced="locais|${esc(l.id)}"`,LIC[l.ic]||LIC.local,l.n,l.tipo==="viagem"?`Viagem: kit de até ${limDe(l).metodos} métodos · 3 potes (${l.pote||"espresso"}, coado e mini pote)`:`${itensEm(l.id).length} método${itensEm(l.id).length===1?"":"s"} · ${moesEm(l.id).length} moedor${moesEm(l.id).length===1?"":"es"} · ${l.mini?potN(l)+" mini potes de até "+l.mini.cap+" g, abastecidos de "+((locById(l.mini.de)||{}).curto||""):l.usaPotesDe?"usa os potes de "+((locById(l.usaPotesDe)||{}).curto||""):potN(l)+" potes"}`)).join("")],
  metodos:()=>["Métodos",`<button class="cAdd" data-cnovo="metodos">+ Adicionar método</button>`+CFG.grupos.concat([{k:"",n:"Sem tipo de preparo"}]).map(g=>{const xs=CFG.itens.filter(i=>(i.grupo||"")===g.k||(!g.k&&!CFG.grupos.some(x=>x.k===i.grupo)));return xs.length?`<span class="lbl" style="margin:6px 0 0">${esc(g.n)}</span>`+xs.map(i=>cIt_(`data-ced="metodos|${esc(i.k)}"`,CI.metodo,i.n,`${idsOf(i).length} receita${idsOf(i).length===1?"":"s"} · ${nLoc(i.loc)}`)).join(""):""}).join("")],
  moedores:()=>["Moedores",`<button class="cAdd" data-cnovo="moedores">+ Adicionar moedor</button>`+CFG.moes.filter(m=>!CFG.moesFora.includes(m.k)).map(m=>cIt_(`data-ced="moedores|${esc(m.k)}"`,CI.moedor,moeNome(m.k),nLoc(m.loc),["icoffee","hibrew"].includes(m.k)?'<span class="cTag">provisório</span>':"")).join("")],
  balancas:()=>["Balanças",`<button class="cAdd" data-cnovo="balancas">+ Adicionar balança</button>`+balLista().filter(b=>!CFG.balsFora.includes(b.id)).map(b=>{const c=CFG.bals[b.id]||{};return cIt_(`data-ced="balancas|${esc(b.id)}"`,BI[b.ic]||CI.balanca,b.n,`${b.bt?"Bluetooth":"sem Bluetooth"} · fica ${((locById(c.loc)||{}).curto)||"sem local"}${c.viagem?" · pode ir na viagem":""}`)}).join("")],
@@ -2717,7 +2717,7 @@ $("tabs").addEventListener("click",e=>{if(!e.target.closest("[data-ir]"))return;
 $("avRecOn").addEventListener("change",e=>{$("avRecN").hidden=!e.target.checked;if(e.target.checked)$("avRecN").focus()});
 // ===== Airscape: o mesmo pote aparece em Itabira (pote 10) e na viagem (v144) =====
 const AIR_I=9;
-function airEspelha(){try{if(LOCPOT==="calcPotes"){if((POT.n||0)<=AIR_I)return;const v=JSON.parse(localStorage.getItem("calcPotesViagem")||"null")||{n:1,p:[],g:[],u:[],h:[],log:[]};v.n=Math.max(2,+v.n||1);v.p=Array.isArray(v.p)?v.p:[];v.g=Array.isArray(v.g)?v.g:[];v.u=Array.isArray(v.u)?v.u:[];v.p[0]=POT.p[AIR_I]||"";v.g[0]=POT.g[AIR_I]??null;v.u[0]=(POT.u||[])[AIR_I]??null;localStorage.setItem("calcPotesViagem",JSON.stringify(v))}
+function airEspelha(){try{if(LOCPOT==="calcPotes"){if((POT.n||0)<=AIR_I)return;const v=JSON.parse(localStorage.getItem("calcPotesViagem")||"null")||{n:1,p:[],g:[],u:[],h:[],log:[]};v.n=Math.max(3,+v.n||1);v.p=Array.isArray(v.p)?v.p:[];v.g=Array.isArray(v.g)?v.g:[];v.u=Array.isArray(v.u)?v.u:[];v.p[0]=POT.p[AIR_I]||"";v.g[0]=POT.g[AIR_I]??null;v.u[0]=(POT.u||[])[AIR_I]??null;localStorage.setItem("calcPotesViagem",JSON.stringify(v))}
   else if(LOCPOT==="calcPotesViagem"){const i=JSON.parse(localStorage.getItem("calcPotes")||"null");if(!i||!Array.isArray(i.p)||(i.n||0)<=AIR_I)return;i.p[AIR_I]=POT.p[0]||"";i.g=i.g||[];i.g[AIR_I]=POT.g[0]??null;i.u=i.u||[];i.u[AIR_I]=(POT.u||[])[0]??null;localStorage.setItem("calcPotes",JSON.stringify(i))}}catch(e){}}
 {const sp=savePot;savePot=function(){sp();airEspelha()}}
 {const rp=renderPotes;renderPotes=function(){rp();try{if(LOCPOT!=="calcPotes")return;const b=document.querySelector('[data-pt="'+AIR_I+'"]');if(b&&!b.querySelector(".airT"))b.insertAdjacentHTML("beforeend",'<span class="d airT">Airscape · também na viagem</span>')}catch(e){}}}
@@ -2750,6 +2750,20 @@ function bipPeso(alvo,ag){let via="";
       if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}}}
   vibra(80);
   try{const L=JSON.parse(localStorage.getItem("calcBipLog")||"[]");L.push({d:new Date().toISOString(),alvo,ag:Math.round(ag*10)/10,via:via||"sem som",ac:T.ac?T.ac.state:"nenhum",bipa:bipaOk});localStorage.setItem("calcBipLog",JSON.stringify(L.slice(-30)))}catch(e){}}
+
+// ===== v151: mini pote na viagem (pote 3). Uma vez: o resto do Tiger (7 g) vai para o mini pote e o Unique Espresso entra no Airscape =====
+try{if(!localStorage.getItem("calcV151mini")){
+  const pv=JSON.parse(localStorage.getItem("calcPotesViagem")||"null");
+  if(pv&&Array.isArray(pv.p)){const tg=CAF.find(c=>/tiger/i.test(c.nome||""));
+    const ue=CAF.slice().reverse().find(c=>/espresso/i.test(c.nome||"")&&/unique|herbert/i.test(c.nome||"")&&!/tiger/i.test(c.nome||""));
+    pv.g=Array.isArray(pv.g)?pv.g:[];pv.u=Array.isArray(pv.u)?pv.u:[];pv.n=Math.max(3,+pv.n||1);
+    if(tg&&pv.p[0]===tg.id){pv.p[2]=tg.id;pv.g[2]=7;pv.u[2]=null;
+      if(ue){pv.p[0]=ue.id;pv.g[0]=null;pv.u[0]=null}else{pv.p[0]="";pv.g[0]=null;pv.u[0]=null}
+      localStorage.setItem("calcPotesViagem",JSON.stringify(pv));
+      const pi=JSON.parse(localStorage.getItem("calcPotes")||"null");
+      if(pi&&Array.isArray(pi.p)&&(pi.n||0)>AIR_I){pi.p[AIR_I]=pv.p[0];pi.g=pi.g||[];pi.g[AIR_I]=null;pi.u=pi.u||[];pi.u[AIR_I]=null;localStorage.setItem("calcPotes",JSON.stringify(pi))}}}
+  localStorage.setItem("calcV151mini","1");
+  try{loadPot();if(ehV())POT.n=3;renderPotes()}catch(e){}}}catch(e){}
 </script>
 
 </body>
