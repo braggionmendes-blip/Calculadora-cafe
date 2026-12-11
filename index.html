@@ -374,7 +374,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 163 · 10/12/2026 · Novo método: Kit iCoffee Barista (pour over 3 em 1); sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 164 · 10/12/2026 · Balança Bluetooth: escolhe e conecta num toque, em qualquer local; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -2380,7 +2380,7 @@ body.locSemFundo #aBox>label[for=aSel],body.locSemFundo #aSelPk,body.locSemFundo
 .tmr{bottom:var(--tabsH)!important;padding-bottom:12px!important}body.timing{padding-bottom:calc(250px + var(--tabsH))!important}
 .ola,.ov,#preOv,.cVeil{bottom:var(--tabsH)!important}
 #avRec{margin-top:10px}.avRecL{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px dashed var(--accent);border-radius:12px;cursor:pointer}.avRecL input{width:22px;height:22px;accent-color:var(--accent);flex:none;margin-top:2px}.avRecL span{display:grid;gap:2px}.avRecL small{color:var(--muted);font-size:.78rem}#avRecN{margin-top:8px}
-.balMin{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#balPick .balMin button{min-height:0;height:auto;width:auto;flex:none;display:inline-block;line-height:1.2;box-shadow:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer}#balPick .balMin button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.balMinH{margin:8px 0 0;font-size:.75rem;color:var(--muted)}
+.balMin{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#balPick .balMin button,#balBT button{min-height:0;height:auto;width:auto;flex:none;display:inline-block;line-height:1.2;box-shadow:none;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer}#balPick .balMin button[aria-pressed="true"],#balBT button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}.balMinH{margin:8px 0 0;font-size:.75rem;color:var(--muted)}
 @supports(-webkit-touch-callout:none){input,textarea,select{font-size:16px!important}}
 .cIcs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}.cIc{flex:0 0 auto;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);display:grid;place-items:center;cursor:pointer;padding:0}.cIc svg{width:32px;height:32px}.cIc[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-fg)}
 body.locSemAcc #aBox,body.locSemSD #sdBox,body.locSemPen #ajPen{display:none!important}
@@ -2786,12 +2786,24 @@ document.addEventListener("click",e=>{if(e.target.closest("#tBipT")){bipaDestrav
 try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&h[2]>=79&&h[2]<=91&&!["prensa","cold","moka","aeropress","sifao"].includes(G(m))){h[2]=90;h[1]=Math.max(h[1],90);h[0]=Math.min(h[0],86)}}}catch(e){}
 
 // ===== v160: o app confere sozinho se há versão nova (version.txt) e se recarrega; resolve o Bluefy preso em versão antiga =====
-const APPV=163;
+const APPV=164;
 async function checaVersao(){try{if(!/github\.io$/.test(location.hostname))return;
   const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=parseInt((await r.text()).trim(),10);
   if(!(v>APPV))return;const k="calcRecarga"+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
   toast("Atualizando para a versão "+v+"…");setTimeout(()=>location.replace(location.pathname+"?v="+v),800)}catch(e){}}
 checaVersao();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checaVersao()});
+
+// ===== v164: balança Bluetooth direto no card do Preparo: escolhe e conecta num toque, em qualquer local =====
+const balBTs=()=>balLista().filter(b=>b.bt&&!CFG.balsFora.includes(b.id));
+{const bl0=balLocal;balLocal=function(){bl0.apply(this,arguments);try{const l=locObj();if(l&&l.tipo==="viagem"&&KIT.bal)return;
+  if(temBLE()&&!balSel().bt){const b=balBTs()[0];if(b){st.bal=b.id;balCardTela()}}}catch(e){}}}
+{const bc0=balCardTela;balCardTela=function(){bc0.apply(this,arguments);try{let d=$("balBT");
+  if(!d){d=document.createElement("div");d.id="balBT";d.className="balMin";$("balActs").insertAdjacentElement("afterend",d)}
+  const L=balBTs();d.hidden=!temBLE()||BAL.on||!L.length;
+  d.innerHTML=L.map(b=>`<button type="button" data-btq="${b.id}" aria-pressed="${b.id===st.bal}">${esc(b.n)} · conectar</button>`).join("")}catch(e){}}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-btq]");if(!b)return;st.bal=b.dataset.btq;
+  try{localStorage.setItem("calcExtracao",JSON.stringify(st))}catch(_){}balCardTela();try{$("bConn").click()}catch(_){}});
+try{balLocal();balCardTela()}catch(e){}
 </script>
 
 </body>
