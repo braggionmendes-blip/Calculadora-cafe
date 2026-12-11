@@ -11,6 +11,27 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>*,*::before,*::after{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}body.alvoFlash #tmr,body.alvoFlash #steps .blive{animation:alvoF .9s ease-out}@keyframes alvoF{0%{background:#2e7d32;color:#fff}100%{}}
+
+#appBal{flex:none;margin-left:6px;display:inline-grid;place-items:center;width:40px;height:40px;padding:0;border-radius:999px;border:2px solid var(--accent);background:transparent;color:var(--accent);font:600 .8rem var(--display);cursor:pointer}
+#appBal svg{width:24px;height:24px}
+#balFull{position:fixed;left:0;right:0;top:var(--barH);bottom:var(--tabsH,0px);z-index:44;background:var(--bg);overflow:auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 20px;display:grid;gap:14px;align-content:start}
+#balFull[hidden]{display:none}
+#balFull .bfTop{display:flex;align-items:center;gap:8px}#balFull .bfTop b{flex:1;font:700 1.15rem var(--display)}
+#balFull .bfSt{color:var(--muted);font-size:.9rem}
+#balFull .bfChips{display:flex;flex-wrap:wrap;gap:8px}
+#balFull .bfChips button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:8px 14px;font:inherit;font-size:.92rem;cursor:pointer}
+#balFull .bfChips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+#balFull .bfW{justify-self:center;margin:18px 0 8px;position:relative;isolation:isolate;padding:14px 34px;color:#2f9e5b;font:400 4.2rem/1 "Permanent Marker","Familjen Grotesk",cursive;text-transform:uppercase;font-variant-numeric:tabular-nums}
+#balFull .bfW::before,#balFull .bfN b::before{content:"";position:absolute;inset:-2px -6px;z-index:-1;background:color-mix(in srgb,#2f9e5b 22%,transparent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 60' preserveAspectRatio='none'%3E%3Cpath d='M9 14C30 6 70 9 104 7c18-1 34-2 47 3 4 6 1 10 4 15-3 4 2 9-1 14 2 6-2 10-6 12-26 2-58 0-92 3-18 1-34 0-46-3-4-5 0-9-3-13 3-5-1-9 2-14-2-5 0-9 4-10z'/%3E%3Cpath d='M2 22c10-2 18 0 22-1M140 46c8 1 14-1 18 1M3 44c6 0 9 2 14 1' stroke='black' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 60' preserveAspectRatio='none'%3E%3Cpath d='M9 14C30 6 70 9 104 7c18-1 34-2 47 3 4 6 1 10 4 15-3 4 2 9-1 14 2 6-2 10-6 12-26 2-58 0-92 3-18 1-34 0-46-3-4-5 0-9-3-13 3-5-1-9 2-14-2-5 0-9 4-10z'/%3E%3Cpath d='M2 22c10-2 18 0 22-1M140 46c8 1 14-1 18 1M3 44c6 0 9 2 14 1' stroke='black' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+#balFull .bfN b::before{background:var(--accent)}
+@media (prefers-color-scheme:dark){#balFull .bfW{color:#6cc08b}}
+#balFull .bfRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#balFull .bfN{display:grid;justify-items:center;gap:8px;padding:12px 6px;border-radius:14px;background:var(--soft)}
+#balFull .bfN small{font:700 .68rem var(--display);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+#balFull .bfN b{position:relative;isolation:isolate;padding:8px 16px;color:var(--accent-fg);font:400 1.9rem/1 "Permanent Marker","Familjen Grotesk",cursive;text-transform:uppercase;font-variant-numeric:tabular-nums}
+#balFull canvas{width:100%;height:150px;border-radius:12px;background:var(--soft)}
+#balFull .bfBt{display:grid;grid-template-columns:1fr 1fr;gap:10px}#balFull .bfBt .btn{min-height:52px;font-size:1rem}
+#balFull .bfHint{margin:0;text-align:center;color:var(--muted);font-size:.82rem}
 </style>
 <title>Calculadora de Extração</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -374,7 +395,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 165 · 10/12/2026 · Volta da balança como era antes da 164; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 166 · 11/12/2026 · Ícone Balança no topo: balança em tela cheia, a qualquer momento; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -2786,12 +2807,56 @@ document.addEventListener("click",e=>{if(e.target.closest("#tBipT")){bipaDestrav
 try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&h[2]>=79&&h[2]<=91&&!["prensa","cold","moka","aeropress","sifao"].includes(G(m))){h[2]=90;h[1]=Math.max(h[1],90);h[0]=Math.min(h[0],86)}}}catch(e){}
 
 // ===== v160: o app confere sozinho se há versão nova (version.txt) e se recarrega; resolve o Bluefy preso em versão antiga =====
-const APPV=165;
+const APPV=166;
 async function checaVersao(){try{if(!/github\.io$/.test(location.hostname))return;
   const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=parseInt((await r.text()).trim(),10);
   if(!(v>APPV))return;const k="calcRecarga"+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
   toast("Atualizando para a versão "+v+"…");setTimeout(()=>location.replace(location.pathname+"?v="+v),800)}catch(e){}}
 checaVersao();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checaVersao()});
+
+// ===== v166: tela cheia da balança, aberta pelo ícone do topo em qualquer tela =====
+const BF={open:false,t0:0,run:false,arm:false,base:0,dur:0,smp:[],iv:null,ult:0,stab:0};
+function bfFmt(ms){const t=Math.max(0,Math.floor(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function bfTela(){const d=$("balFull");if(!d)return;const b=balSel(),L=balLista().filter(x=>x.bt);
+  d.innerHTML=`<div class="bfTop"><b>Balança</b><button class="btn" type="button" id="bfX" aria-label="Fechar">Fechar</button></div>
+  <div class="bfChips">${L.map(x=>`<button type="button" data-bfb="${x.id}" aria-pressed="${x.id===st.bal}">${esc(x.n)}${BAL.on&&x.id===st.bal?" · conectada":""}</button>`).join("")}</div>
+  <div class="bfSt" id="bfSt"></div>
+  <div class="bfW" id="bfW">--</div>
+  <div class="bfRow"><div class="bfN"><small>Tempo</small><b id="bfT">0:00</b></div><div class="bfN"><small>Fluxo</small><b id="bfF">0,0 g/s</b></div></div>
+  <canvas id="bfC" width="600" height="300"></canvas>
+  <div class="bfBt"><button class="btn" type="button" id="bfTara">Tara</button><button class="btn pri" type="button" id="bfGo"></button></div>
+  <button class="btn" type="button" id="bfCon" hidden>Conectar balança</button>
+  <p class="bfHint" id="bfH"></p>`;bfAtualiza()}
+function bfAtualiza(){if(!BF.open)return;const w=BAL.w,on=!!BAL.on,prep=!!T.run;
+  const st0=$("bfSt");if(st0)st0.textContent=on?balSel().n+" conectada pelo Bluetooth":temBLE()?"Escolha a balança e toque em Conectar":"Para conectar, abra no Bluefy";
+  const bc=$("bfCon");if(bc)bc.hidden=on||!temBLE();
+  $("bfW").textContent=on&&w!=null?f(w,1)+" g":"--";
+  let ms=0;if(prep){$("bfT").textContent=($("tClk")||{}).textContent||"0:00"}else{ms=BF.run?Date.now()-BF.t0:BF.dur;$("bfT").textContent=bfFmt(ms)}
+  const sm=BF.smp,n=sm.length;let fl=0;if(n>2){const a=sm.find(x=>x.t>=sm[n-1].t-2000)||sm[0],z=sm[n-1];if(z.t>a.t)fl=Math.max(0,(z.w-a.w)/((z.t-a.t)/1000))}
+  if(!prep&&!BF.run&&BF.dur>0&&n){fl=sm[n-1].w/(BF.dur/1000)}$("bfF").textContent=f(fl,1)+" g/s";
+  const g=$("bfGo");if(g){g.hidden=prep;g.textContent=BF.run?"Parar":BF.arm?"Esperando o primeiro pingo…":BF.dur?"Zerar":"Iniciar no primeiro pingo"}
+  $("bfH").textContent=prep?"Mostrando o preparo em andamento: mesmo tempo, alvos e bipe. Fechar não interrompe nada.":"Tara zera a balança. O tempo começa sozinho quando o peso sobe e para quando ele fica estável por 3 s.";
+  bfDesenha()}
+function bfDesenha(){const c=$("bfC");if(!c)return;const x=c.getContext("2d"),W=c.width,H=c.height,sm=BF.smp;x.clearRect(0,0,W,H);if(sm.length<2)return;
+  const t0=sm[0].t,tt=Math.max(60000,sm[sm.length-1].t-t0),mw=Math.max(50,...sm.map(p=>p.w)),X=t=>(t-t0)/tt*W,Y=w=>H-6-(w/mw)*(H-16);
+  x.fillStyle="rgba(80,120,150,.45)";x.beginPath();x.moveTo(X(sm[0].t),H);for(let i=1;i<sm.length;i++){const a=sm[Math.max(0,i-8)],b=sm[i];const fl=b.t>a.t?Math.max(0,(b.w-a.w)/((b.t-a.t)/1000)):0;x.lineTo(X(b.t),H-Math.min(7,fl)/7*(H-16))}x.lineTo(X(sm[sm.length-1].t),H);x.fill();
+  x.strokeStyle=getComputedStyle(document.body).getPropertyValue("--accent")||"#e0995e";x.lineWidth=4;x.beginPath();sm.forEach((p,i)=>i?x.lineTo(X(p.t),Y(p.w)):x.moveTo(X(p.t),Y(p.w)));x.stroke()}
+function bfTick(){if(!BF.open)return;const w=BAL.w,now=Date.now();
+  if(T.run){if(!BF.prep){BF.prep=true;BF.smp=[];BF.base=BAL.base||0}if(w!=null)BF.smp.push({t:now,w:Math.max(0,w-(BAL.base||0))})}
+  else{BF.prep=false;if(w!=null){if(BF.arm&&w-BF.base>=0.3){BF.arm=false;BF.run=true;BF.t0=now;BF.smp=[];BF.stab=now}
+    if(BF.run){const nw=Math.max(0,w-BF.base),u=BF.smp[BF.smp.length-1];if(!u||Math.abs(nw-u.w)>0.2)BF.stab=now;BF.smp.push({t:now,w:nw});
+      if(now-BF.stab>3000&&nw>1){BF.run=false;BF.dur=BF.stab-BF.t0;try{toast("Parou: "+f(nw,1)+" g em "+bfFmt(BF.dur))}catch(e){}}}}}
+  if(BF.smp.length>1500)BF.smp.splice(0,BF.smp.length-1500);bfAtualiza()}
+function bfAbre(){BF.open=true;const d=$("balFull");d.hidden=false;document.body.classList.add("bfOn");bfTela();clearInterval(BF.iv);BF.iv=setInterval(bfTick,200)}
+function bfFecha(){BF.open=false;$("balFull").hidden=true;document.body.classList.remove("bfOn");clearInterval(BF.iv)}
+{const d=document.createElement("div");d.id="balFull";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-label","Balança");document.body.appendChild(d);
+ const bar=$("appBar");if(bar&&!$("appBal")){const b=document.createElement("button");b.id="appBal";b.type="button";b.setAttribute("aria-label","Abrir a balança");b.innerHTML=svgI(BI.dot||BI.quad);b.onclick=()=>BF.open?bfFecha():bfAbre();bar.appendChild(b)}
+ d.addEventListener("click",e=>{const t=e.target;let b;
+  if(t.closest("#bfX")){bfFecha();return}
+  if(b=t.closest("[data-bfb]")){const id=b.dataset.bfb;if(id!==st.bal){st.bal=id;try{localStorage.setItem("calcExtracao",JSON.stringify(st))}catch(_){}try{balCardTela()}catch(_){}}if(!BAL.on&&temBLE()){try{$("bConn").click()}catch(_){}}bfTela();return}
+  if(t.closest("#bfCon")){try{$("bConn").click()}catch(_){}return}
+  if(t.closest("#bfTara")){try{$("bTara").click()}catch(_){}if(!T.run){BF.base=0}return}
+  if(t.closest("#bfGo")){if(BF.run){BF.run=false;BF.dur=Date.now()-BF.t0}else if(BF.arm){BF.arm=false}else if(BF.dur){BF.dur=0;BF.smp=[]}else{BF.arm=true;BF.base=BAL.w||0;BF.smp=[];try{bipaDestrava()}catch(_){}}bfAtualiza();return}});}
 </script>
 
 </body>
