@@ -395,7 +395,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 166 · 11/12/2026 · Ícone Balança no topo: balança em tela cheia, a qualquer momento; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 167 · 11/12/2026 · Balança em tela cheia na barra de baixo, ao lado de Café, Preparo, Receitas e Avaliar; sem zoom ao tocar no backup · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -2807,7 +2807,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#tBipT")){bipaDestrav
 try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&h[2]>=79&&h[2]<=91&&!["prensa","cold","moka","aeropress","sifao"].includes(G(m))){h[2]=90;h[1]=Math.max(h[1],90);h[0]=Math.min(h[0],86)}}}catch(e){}
 
 // ===== v160: o app confere sozinho se há versão nova (version.txt) e se recarrega; resolve o Bluefy preso em versão antiga =====
-const APPV=166;
+const APPV=167;
 async function checaVersao(){try{if(!/github\.io$/.test(location.hostname))return;
   const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=parseInt((await r.text()).trim(),10);
   if(!(v>APPV))return;const k="calcRecarga"+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
@@ -2847,10 +2847,11 @@ function bfTick(){if(!BF.open)return;const w=BAL.w,now=Date.now();
     if(BF.run){const nw=Math.max(0,w-BF.base),u=BF.smp[BF.smp.length-1];if(!u||Math.abs(nw-u.w)>0.2)BF.stab=now;BF.smp.push({t:now,w:nw});
       if(now-BF.stab>3000&&nw>1){BF.run=false;BF.dur=BF.stab-BF.t0;try{toast("Parou: "+f(nw,1)+" g em "+bfFmt(BF.dur))}catch(e){}}}}}
   if(BF.smp.length>1500)BF.smp.splice(0,BF.smp.length-1500);bfAtualiza()}
-function bfAbre(){BF.open=true;const d=$("balFull");d.hidden=false;document.body.classList.add("bfOn");bfTela();clearInterval(BF.iv);BF.iv=setInterval(bfTick,200)}
-function bfFecha(){BF.open=false;$("balFull").hidden=true;document.body.classList.remove("bfOn");clearInterval(BF.iv)}
+function bfAbre(){BF.open=true;try{document.querySelectorAll("#tabs [data-ir]").forEach(x=>x.dataset.cur=x.getAttribute("aria-current")||"");document.querySelectorAll("#tabs [aria-current]").forEach(x=>x.removeAttribute("aria-current"));$("tabBal").setAttribute("aria-current","page")}catch(e){}const d=$("balFull");d.hidden=false;document.body.classList.add("bfOn");bfTela();clearInterval(BF.iv);BF.iv=setInterval(bfTick,200)}
+function bfFecha(){BF.open=false;try{$("tabBal").removeAttribute("aria-current");document.querySelectorAll("#tabs [data-ir]").forEach(x=>{if(x.dataset.cur)x.setAttribute("aria-current",x.dataset.cur)})}catch(e){}$("balFull").hidden=true;document.body.classList.remove("bfOn");clearInterval(BF.iv)}
 {const d=document.createElement("div");d.id="balFull";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-label","Balança");document.body.appendChild(d);
- const bar=$("appBar");if(bar&&!$("appBal")){const b=document.createElement("button");b.id="appBal";b.type="button";b.setAttribute("aria-label","Abrir a balança");b.innerHTML=svgI(BI.dot||BI.quad);b.onclick=()=>BF.open?bfFecha():bfAbre();bar.appendChild(b)}
+ const tb=$("tabs");if(tb&&!$("tabBal")){const b=document.createElement("button");b.id="tabBal";b.type="button";b.innerHTML=svgI(BI.dot||BI.quad)+"Balança";b.onclick=e=>{e.stopPropagation();BF.open?bfFecha():bfAbre()};tb.appendChild(b);
+   tb.addEventListener("click",e=>{if(BF.open&&e.target.closest("[data-ir]"))bfFecha()},true)}
  d.addEventListener("click",e=>{const t=e.target;let b;
   if(t.closest("#bfX")){bfFecha();return}
   if(b=t.closest("[data-bfb]")){const id=b.dataset.bfb;if(id!==st.bal){st.bal=id;try{localStorage.setItem("calcExtracao",JSON.stringify(st))}catch(_){}try{balCardTela()}catch(_){}}if(!BAL.on&&temBLE()){try{$("bConn").click()}catch(_){}}bfTela();return}
