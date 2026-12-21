@@ -93,6 +93,9 @@
 #potFull .pfSw{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:0;min-height:0;margin:0 -4px}
 #potFull .pfSw::-webkit-scrollbar{display:none}
 #potFull .pfSl{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 16px;box-sizing:border-box}
+
+#potFull .pfLive{display:grid;gap:8px}
+#potFull .pfCon{justify-self:start}
 </style>
 <title>Calculadora de Extração</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -456,7 +459,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 171 · 20/12/2026 · Potes e Balança abrem no primeiro toque, mesmo com outra janela aberta · Aba Potes: um pote por vez, deslize para o lado para trocar; abre mais rápido; backup mostra e traz os pesos dos potes · Aba Potes com marca, capacidade e tipo, peso corrigível à mão ou pela balança; busca do café pelo nome; HiBrew H10B e acessórios 51 mm · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 172 · 20/12/2026 · Botão Conectar balança dentro do card do pote · Potes e Balança abrem no primeiro toque, mesmo com outra janela aberta · Aba Potes: um pote por vez, deslize para o lado para trocar; abre mais rápido; backup mostra e traz os pesos dos potes · Aba Potes com marca, capacidade e tipo, peso corrigível à mão ou pela balança; busca do café pelo nome; HiBrew H10B e acessórios 51 mm · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -2882,7 +2885,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#tBipT")){bipaDestrav
 try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&h[2]>=79&&h[2]<=91&&!["prensa","cold","moka","aeropress","sifao"].includes(G(m))){h[2]=90;h[1]=Math.max(h[1],90);h[0]=Math.min(h[0],86)}}}catch(e){}
 
 // ===== v160: o app confere sozinho se há versão nova (version.txt) e se recarrega; resolve o Bluefy preso em versão antiga =====
-const APPV=171;
+const APPV=172;
 async function checaVersao(){try{if(!/github\.io$/.test(location.hostname))return;
   const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=parseInt((await r.text()).trim(),10);
   if(!(v>APPV))return;const k="calcRecarga"+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
@@ -2953,7 +2956,7 @@ function pfSetPeso(k,i,g,orig){const v=pfDados(k);v.g=v.g||[];v.log=v.log||[];v.
 function pfSetTara(k,i,t){const v=pfDados(k);v.t=v.t||[];v.t[i]=t;pfGrava(k,v);const e=pfEspelho(k,i);if(e){const w=pfDados(e[0]);w.t=w.t||[];w.t[e[1]]=t;pfGrava(e[0],w)}if(k===LOCPOT)loadPot()}
 
 
-function pfLiveTxt(k,i){const v=pfDados(k),t=(v.t||[])[i];const bt=typeof BAL!=="undefined"&&BAL.on&&BAL.w!=null;return bt?`Balança: ${f(BAL.w,1)} g`+(t!=null?` · tara do pote ${f(t,1)} g → café ${f(Math.max(0,BAL.w-t),1)} g`:" · coloque o pote vazio e toque em Pesar pote vazio"):(t!=null?`Tara do pote: ${f(t,1)} g · conecte a balança na aba Balança para pesar`:"Sem balança conectada: corrija o peso à mão, ou conecte a balança na aba Balança")}
+function pfLiveTxt(k,i){const v=pfDados(k),t=(v.t||[])[i];const bt=typeof BAL!=="undefined"&&BAL.on&&BAL.w!=null;return bt?`Balança: ${f(BAL.w,1)} g`+(t!=null?` · tara do pote ${f(t,1)} g → café ${f(Math.max(0,BAL.w-t),1)} g`:" · coloque o pote vazio e toque em Pesar pote vazio"):(()=>{let b=null;try{b=balLista().filter(x=>x.bt&&!CFG.balsFora.includes(x.id))}catch(e){}const nm=b&&b.length?b.map(x=>x.n).join(" ou "):"balança Bluetooth";const pode=typeof temBLE==="function"?temBLE():!!navigator.bluetooth;return `<span>${t!=null?`Tara do pote: ${f(t,1)} g. `:""}Sem balança conectada: corrija o peso à mão${pode?" ou conecte aqui":" (para conectar, abra no Bluefy)"}.</span>${pode?`<button class="btn pfCon" type="button" data-pfcon>Conectar ${esc(b&&b.length===1?b[0].n:"balança")}</button>`:""}`})()}
 // ===== v169: avaliação completa no card do pote, igual à tela de Avaliação =====
 function pfAval(id,c){return `<div class="pfAv" data-pfav="${esc(id)}"></div>`}
 function pfAvalFill(){const L=[...document.querySelectorAll("#potFull [data-pfav]:empty")];let j=0;const step=()=>{const t0=performance.now();while(j<L.length&&performance.now()-t0<12){const el=L[j++];const id=el.dataset.pfav,c=CAF.find(x=>x.id===id)||{};el.outerHTML=pfAvalHtml(id,c)}if(j<L.length)requestAnimationFrame(step)};requestAnimationFrame(step)}
@@ -3027,6 +3030,7 @@ function pfFecha(){PF.open=false;PF.ed=null;$("potFull").hidden=true;try{$("tabP
   if(b=t.closest("[data-pfl]")){PF.loc=b.dataset.pfl;pfTela();return}
   if(b=t.closest("[data-pfe]")){e.preventDefault();PF.ed=b.dataset.pfe;pfTela();return}
   if(t.closest("[data-pfx]")){PF.ed=null;pfTela();return}
+  if(t.closest("[data-pfcon]")){try{$("bConn").click()}catch(e){}return}
   if(t.closest("[data-pfair]")){$("pfMa").value="Airscape (Planetary Design)";$("pfCa").value='0,95 L (4")';$("pfTi").value="Hermético com pistão e válvula";$("pfCo").focus();return}
   if(b=t.closest("[data-pfg]")){const[k,i]=b.dataset.pfg.split("|");const inp=document.getElementById(`pfg_${k}_${i}`);const g=Number(String(inp&&inp.value||"").replace(",","."));if(!(inp&&inp.value!==""&&g>=0)){try{toast("Digite o peso em gramas")}catch(_){}return}pfSetPeso(k,+i,Math.round(g*10)/10,"peso corrigido");pfTela();try{toast(`Pote ${+i+1}: ${f(g,1)} g`)}catch(_){}return}
   if(b=t.closest("[data-pfp]")){const[k,i]=b.dataset.pfp.split("|");if(!(typeof BAL!=="undefined"&&BAL.on&&BAL.w!=null)){try{toast("Conecte a balança na aba Balança e volte aqui")}catch(_){}return}const v=pfDados(k),tr=(v.t||[])[+i];
