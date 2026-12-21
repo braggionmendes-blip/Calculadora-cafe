@@ -74,6 +74,7 @@
 #potFull .pfGr .gr svg.of{opacity:.2;filter:grayscale(1)}
 #potFull .pfGr small{color:var(--muted);font-size:.78rem;min-width:34px;text-align:right}
 
+#potFull .pfAv:empty{min-height:330px}
 #potFull .pfAv{display:grid;gap:2px;margin:8px 0 4px;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #potFull .pfAv .rw{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0}
 #potFull .pfAv .rw>span:first-child{color:var(--fg)}
@@ -83,6 +84,15 @@
 #potFull .pfAv .gr button{border:0!important;background:none!important;box-shadow:none!important;padding:2px;line-height:0;cursor:default;opacity:1}
 #potFull .pfAv .gr svg{width:30px;height:30px}
 #potFull .pfAv .gr .of{--b:url(#bgo);--k:#161311;--h:0;opacity:.75}
+
+#potFull{overflow:hidden;grid-template-rows:auto auto auto minmax(0,1fr);align-content:stretch;padding-bottom:8px}
+#potFull .pfNav{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
+#potFull .pfDots{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+#potFull .pfDots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+#potFull .pfDots i.on{background:var(--accent)}
+#potFull .pfSw{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:0;min-height:0;margin:0 -4px}
+#potFull .pfSw::-webkit-scrollbar{display:none}
+#potFull .pfSl{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 16px;box-sizing:border-box}
 </style>
 <title>Calculadora de Extração</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -446,7 +456,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 169 · 20/12/2026 · Aba Potes com marca, capacidade e tipo, peso corrigível à mão ou pela balança; busca do café pelo nome; HiBrew H10B e acessórios 51 mm · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 170 · 20/12/2026 · Aba Potes: um pote por vez, deslize para o lado para trocar; abre mais rápido; backup mostra e traz os pesos dos potes · Aba Potes com marca, capacidade e tipo, peso corrigível à mão ou pela balança; busca do café pelo nome; HiBrew H10B e acessórios 51 mm · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -1714,12 +1724,16 @@ const importar=txt=>{try{$("bkTxt").blur()}catch(e){}try{JSON.parse(txt.trim());
     const kc=x.cafe&&typeof x.cafe==="object"?(x.cafe.desc?(x.cafe.po?{desc:true,po:true}:{desc:true}):san(x.cafe)):undefined;
     const fbi=x.fb&&typeof x.fb==="object"?{nota:(Number.isFinite(+x.fb.nota)&&x.fb.nota!==null&&+x.fb.nota>=0&&+x.fb.nota<=10)?Math.round(+x.fb.nota):null,txt:String(x.fb.txt||"").slice(0,400),data:String(x.fb.data||"").slice(0,10)}:undefined;
     REC.push({ori:x.ori==="cone"?"cone":x.ori==="wave"?"wave":undefined,k46:x.k46&&typeof x.k46==="object"?{s:K46S[x.k46.s]?x.k46.s:"eq",c:K46C[x.k46.c]?x.k46.c:"normal"}:undefined,sd:x.sd&&x.sd.on?{on:true,t200:Number(x.sd.t200)||null}:undefined,acc:["star","lotos"].includes(x.acc)?x.acc:undefined,pen:x.pen&&typeof x.pen==="object"?{on:!!x.pen.on,sel:["inox","300","400","500","600","850"].includes(x.pen.sel)?x.pen.sel:"inox",um:Number(x.pen.um)||null}:undefined,fb:fbi,nome:String(x.nome||"Receita").slice(0,60),cafeId:typeof x.cafeId==="string"?(idm[x.cafeId]||x.cafeId):undefined,cafe:kc,met:x.met,moe:x.moe,base:["cafe","xicara"].includes(x.base)?x.base:"agua",x:Number(x.x)||undefined,c:Number(x.c)||0,q:Number(x.q)||0,a:Number(x.a)||undefined,r:Number(x.r),gr:Number(x.gr)||0});tem.add(chave(x));n++}
-  let np=-1;BK_POT=null;BK_CFG=null;$("bkCfg").hidden=true;$("bkCfgInfo").hidden=true;if(d&&d.config&&typeof d.config==="object"){const dif=CFGK.some(k=>d.config[k]!=null&&JSON.stringify(d.config[k])!==localStorage.getItem(k));if(dif){BK_CFG=d.config;$("bkCfgInfo").textContent=cfgPrevia(d.config);$("bkCfgInfo").hidden=false;$("bkCfg").hidden=false}}$("bkPotes").hidden=true;{let m=d&&d.potesLoc&&typeof d.potesLoc==="object"?d.potesLoc:(d&&d.potes&&Array.isArray(d.potes.p)?{calcPotes:d.potes}:null);
+  let np=-1;BK_POT=null;BK_CFG=null;$("bkCfg").hidden=true;$("bkCfgInfo").hidden=true;if(d&&d.config&&typeof d.config==="object"){const dif=CFGK.some(k=>d.config[k]!=null&&JSON.stringify(d.config[k])!==localStorage.getItem(k));if(dif){BK_CFG=d.config;$("bkCfgInfo").textContent=cfgPrevia(d.config);$("bkCfgInfo").hidden=false;$("bkCfg").hidden=false}}$("bkPotes").hidden=true;if($("bkPotInfo"))$("bkPotInfo").hidden=true;{let m=d&&d.potesLoc&&typeof d.potesLoc==="object"?d.potesLoc:(d&&d.potes&&Array.isArray(d.potes.p)?{calcPotes:d.potes}:null);
    if(m&&Object.keys(idm).length){const mm={};for(const[k,v]of Object.entries(m))mm[k]=v&&Array.isArray(v.p)?{...v,p:v.p.map(x=>idm[x]||x)}:v;m=mm}
-   if(m){const tot=Object.values(m).reduce((s,v)=>s+cheios(v),0),loc=Object.keys(m).reduce((s,k)=>s+cheios(potesKey(k)),0);if(!loc){gravaPotes(m);np=tot}else if(tot){BK_POT=m;$("bkPotes").hidden=false;try{const nm={};for(const l of CFG.locais)if(l.pkey)nm[l.pkey]=l.curto||l.n;nm.calcPotes=nm.calcPotes||"Itabira";$("bkPotes").textContent="Substituir só os potes de "+Object.keys(m).map(k=>nm[k]||k).join(", ")+" pelos do backup ("+Object.keys(m).map(k=>(nm[k]||k)+": "+cheios(potesKey(k))+" → "+cheios(m[k])+" cafés").join("; ")+")"}catch(_){}np=-2}}}
+   if(m){const tot=Object.values(m).reduce((s,v)=>s+cheios(v),0),loc=Object.keys(m).reduce((s,k)=>s+cheios(potesKey(k)),0);if(!loc){gravaPotes(m);np=tot}else if(tot){const df=potesDif(m);if(!df.length){np=-3}else{BK_POT=m;$("bkPotes").hidden=false;$("bkPotes").textContent=`Trazer os potes do backup (${df.length} diferença${df.length===1?"":"s"})`;let pi=$("bkPotInfo");if(!pi){pi=document.createElement("p");pi.id="bkPotInfo";pi.style.cssText="margin:4px 0 8px;font-size:.85rem";$("bkPotes").after(pi)}pi.hidden=false;pi.innerHTML="<b>Potes que mudam:</b><br>"+df.slice(0,12).map(esc).join("<br>")+(df.length>12?"<br>…":"");np=-2}}if(0){try{const nm={};for(const l of CFG.locais)if(l.pkey)nm[l.pkey]=l.curto||l.n;nm.calcPotes=nm.calcPotes||"Itabira";$("bkPotes").textContent="Substituir só os potes de "+Object.keys(m).map(k=>nm[k]||k).join(", ")+" pelos do backup ("+Object.keys(m).map(k=>(nm[k]||k)+": "+cheios(potesKey(k))+" → "+cheios(m[k])+" cafés").join("; ")+")"}catch(_){}np=-2}}}
   if(d&&Array.isArray(d.avaliacoes)){const ids=new Set(AVAL.map(x=>x.id));for(const x of d.avaliacoes)if(x&&x.id&&!ids.has(x.id))AVAL.push(idm[x.caf]?{...x,caf:idm[x.caf]}:x);saveAval()}
   if(d&&d.moagens&&typeof d.moagens==="object")for(const[k,v]of Object.entries(d.moagens))if(st.gr[k]==null&&Number.isFinite(Number(v)))st.gr[k]=Number(v);
-  saveRec();render();toast((n||nc||nu||nr?`Importado: ${n} receita${n===1?"":"s"} e ${nc} café${nc===1?"":"s"}`+(nu?`; ${nu} café${nu===1?"":"s"} atualizado${nu===1?"":"s"}`:"")+(nr?`; ${nr} café${nr===1?"":"s"} de volta às sugestões e aos potes`:""):"Nenhuma receita ou café novo")+(np>=0?`; ${np} pote${np===1?"":"s"} com café`:np===-2?". Este aparelho já tem potes: toque no botão abaixo para trocar pelos do backup":d&&d.potes?"":". Este backup não tem potes"))};
+  saveRec();render();toast((n||nc||nu||nr?`Importado: ${n} receita${n===1?"":"s"} e ${nc} café${nc===1?"":"s"}`+(nu?`; ${nu} café${nu===1?"":"s"} atualizado${nu===1?"":"s"}`:"")+(nr?`; ${nr} café${nr===1?"":"s"} de volta às sugestões e aos potes`:""):"Nenhuma receita ou café novo")+(np>=0?`; ${np} pote${np===1?"":"s"} com café`:np===-2?". Os potes do backup têm pesos ou cafés diferentes: toque em Trazer os potes do backup":np===-3?". Os potes já estão iguais aos do backup":d&&d.potes?"":". Este backup não tem potes"))};
+
+function potesDif(m){const nm={};try{for(const l of CFG.locais)if(l.pkey)nm[l.pkey]=l.curto||l.n}catch(e){}nm.calcPotes=nm.calcPotes||"Itabira";const out=[];
+  for(const[k,v]of Object.entries(m)){if(!v||!Array.isArray(v.p))continue;const a=potesKey(k)||{p:[],g:[]};const N=Math.max(+v.n||0,v.p.length);for(let i=0;i<N;i++){const pa=(a.p||[])[i]||"",pb=v.p[i]||"",ga=(a.g||[])[i],gb=(v.g||[])[i];
+    if(pa!==pb)out.push(`${nm[k]||k} pote ${i+1}: ${pa?potNome(pa):"vazio"} → ${pb?potNome(pb):"vazio"}`);else if(pb&&(ga??null)!==(gb??null))out.push(`${nm[k]||k} pote ${i+1}: ${ga==null?"--":f(ga,1)+" g"} → ${gb==null?"--":f(gb,1)+" g"}`)}}return out}
 let BK_POT=null;
 let BK_CFG=null;
 function cfgResumo(c){const n=(x,k)=>x&&Array.isArray(x[k])?x[k].length:0;const g=c.calcCfg||{};return {loc:n(g,"locais"),met:n(g,"itens"),moe:n(g,"moes"),bal:new Set([...Object.keys(g.bals||{}),...(Array.isArray(c.calcBalU)?c.calcBalU.map(x=>x.id):[])]).size}}
@@ -1727,7 +1741,7 @@ function cfgPrevia(c){const a=cfgResumo(cfgTodos()),b=cfgResumo(c);const L=[["lo
 $("bkCfg").onclick=()=>{if(!BK_CFG)return;for(const[k,v]of Object.entries(BK_CFG))if(CFGK.includes(k)&&v!=null)localStorage.setItem(k,JSON.stringify(v));BK_CFG=null;toast("Configurações trocadas. Recarregando…");setTimeout(()=>location.reload(),600)};
 $("bkUndo").onclick=()=>{try{const u=JSON.parse(localStorage.getItem("calcUndo")||"null");if(!u||!u.d)return;for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^calc/.test(k)&&k!=="calcUndo"&&!(k in u.d))localStorage.removeItem(k)}for(const[k,v]of Object.entries(u.d))localStorage.setItem(k,v);localStorage.removeItem("calcUndo");toast("Importação desfeita. Recarregando…");setTimeout(()=>location.reload(),600)}catch(e){toast("Não consegui desfazer")}};
 try{if(localStorage.getItem("calcUndo"))$("bkUndo").hidden=false}catch(e){}
-$("bkPotes").onclick=()=>{if(!BK_POT)return;const k=Object.values(BK_POT).reduce((s,v)=>s+cheios(v),0);gravaPotes(BK_POT);BK_POT=null;$("bkPotes").hidden=true;potSel=-1;render();$("bkMsg").textContent=`Potes substituídos: ${k} com café`;window.toastG($("bkMsg").textContent)};
+$("bkPotes").onclick=()=>{if(!BK_POT)return;const k=Object.values(BK_POT).reduce((s,v)=>s+cheios(v),0);gravaPotes(BK_POT);BK_POT=null;$("bkPotes").hidden=true;if($("bkPotInfo"))$("bkPotInfo").hidden=true;potSel=-1;render();$("bkMsg").textContent=`Potes substituídos: ${k} com café`;window.toastG($("bkMsg").textContent)};
 $("bkImport").onclick=()=>{try{importar($("bkTxt").value)}catch(e){$("bkMsg").textContent="Erro ao importar: "+(e&&e.message||e)}};
 $("bkFile").addEventListener("change",e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{$("bkTxt").value=rd.result;try{importar(String(rd.result))}catch(err){$("bkMsg").textContent="Erro ao importar: "+(err&&err.message||err)}};rd.readAsText(fl);e.target.value=""});
 $("saved").addEventListener("input",e=>{if(e.target.id==="fbNota"){fbDraft.nota=+e.target.value;$("fbOut").textContent=fbDraft.nota;e.target.classList.remove("unset")}if(e.target.id==="fbTxt")fbDraft.txt=e.target.value});
@@ -2868,7 +2882,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#tBipT")){bipaDestrav
 try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&h[2]>=79&&h[2]<=91&&!["prensa","cold","moka","aeropress","sifao"].includes(G(m))){h[2]=90;h[1]=Math.max(h[1],90);h[0]=Math.min(h[0],86)}}}catch(e){}
 
 // ===== v160: o app confere sozinho se há versão nova (version.txt) e se recarrega; resolve o Bluefy preso em versão antiga =====
-const APPV=169;
+const APPV=170;
 async function checaVersao(){try{if(!/github\.io$/.test(location.hostname))return;
   const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=parseInt((await r.text()).trim(),10);
   if(!(v>APPV))return;const k="calcRecarga"+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
@@ -2938,13 +2952,17 @@ function pfSetPeso(k,i,g,orig){const v=pfDados(k);v.g=v.g||[];v.log=v.log||[];v.
   if(k===LOCPOT||(e&&e[0]===LOCPOT))loadPot();try{renderPotes()}catch(_){}}
 function pfSetTara(k,i,t){const v=pfDados(k);v.t=v.t||[];v.t[i]=t;pfGrava(k,v);const e=pfEspelho(k,i);if(e){const w=pfDados(e[0]);w.t=w.t||[];w.t[e[1]]=t;pfGrava(e[0],w)}if(k===LOCPOT)loadPot()}
 
+
+function pfLiveTxt(k,i){const v=pfDados(k),t=(v.t||[])[i];const bt=typeof BAL!=="undefined"&&BAL.on&&BAL.w!=null;return bt?`Balança: ${f(BAL.w,1)} g`+(t!=null?` · tara do pote ${f(t,1)} g → café ${f(Math.max(0,BAL.w-t),1)} g`:" · coloque o pote vazio e toque em Pesar pote vazio"):(t!=null?`Tara do pote: ${f(t,1)} g · conecte a balança na aba Balança para pesar`:"Sem balança conectada: corrija o peso à mão, ou conecte a balança na aba Balança")}
 // ===== v169: avaliação completa no card do pote, igual à tela de Avaliação =====
-function pfAval(id,c){let L=[];try{L=(AVAL||[]).filter(x=>x.caf===id&&x.n&&!x.pend)}catch(e){}
+function pfAval(id,c){return `<div class="pfAv" data-pfav="${esc(id)}"></div>`}
+function pfAvalFill(){const L=[...document.querySelectorAll("#potFull [data-pfav]:empty")];let j=0;const step=()=>{const t0=performance.now();while(j<L.length&&performance.now()-t0<12){const el=L[j++];const id=el.dataset.pfav,c=CAF.find(x=>x.id===id)||{};el.outerHTML=pfAvalHtml(id,c)}if(j<L.length)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function pfAvalHtml(id,c){let L=[];try{L=(AVAL||[]).filter(x=>x.caf===id&&x.n&&!x.pend)}catch(e){}
   const n={};let fonte="";
   if(L.length){for(const[k]of AVC){const v=L.map(x=>x.n[k]).filter(x=>x!=null);if(v.length)n[k]=v.reduce((a,b)=>a+b,0)/v.length}fonte=`média das suas ${L.length} avaliaç${L.length===1?"ão":"ões"}`}
   else{const e=Number(c.escala)||10;for(const[k]of AVC)if(c[k]!=null)n[k]=c[k]/e*5;fonte=Object.keys(n).length?"do cadastro do café; ainda sem avaliação sua":"sem avaliação ainda"}
   const md=avMedia(n);const r=v=>v==null?0:Math.max(0,Math.min(5,Math.round(v)));
-  return `<div class="pfAv">${AVC.map(([k,l])=>`<div class="rw"><span>${l}</span><span class="gr">${graos(r(n[k]),"pf",true)}</span></div>`).join("")}<div class="rw tot"><span><b>Nota geral</b><small>média: ${md==null?"--":f(md,1)} · ${fonte}</small></span><span class="gr">${graos(r(md),"pf",true)}</span></div></div>`}
+  return `<div class="pfAv" data-pfav-ok>${AVC.map(([k,l])=>`<div class="rw"><span>${l}</span><span class="gr">${graos(r(n[k]),"pf",true)}</span></div>`).join("")}<div class="rw tot"><span><b>Nota geral</b><small>média: ${md==null?"--":f(md,1)} · ${fonte}</small></span><span class="gr">${graos(r(md),"pf",true)}</span></div></div>`}
 
 // ===== v169: mais dois Airscapes. Viagem: espresso no vermelho (Itabira 12), coado no preto antigo (Itabira 10). O preto novo (Itabira 11) fica só em Itabira. A viagem é a fonte: nada dela muda =====
 try{if(!localStorage.getItem("calcV169air")){const i=JSON.parse(localStorage.getItem("calcPotes")||"null"),v=JSON.parse(localStorage.getItem("calcPotesViagem")||"null");
@@ -2978,7 +2996,7 @@ function pfCard(k,l,v,i){const id=v.p[i];const esp=pfEspelho(k,i);const ttl=`${e
   return `<div class="pfC"><div class="pfK"><span>${ttl}</span>${st}</div><div class="pfN">${esc(potNome(id)||c.nome||"Café")}</div>
    <div class="pfG"><div class="pfB"><small>No pote</small><b>${g==null?"--":f(Math.max(0,g),0)+" g"}</b><i>${ini?"de "+f(ini,0)+" g"+(pc!=null?" · "+pc+"%":""):"peso inicial não informado"}</i></div><div class="pfB d"><small>Rende</small><b>${g==null?"--":Math.floor(Math.max(0,g)/dose)+(Math.floor(Math.max(0,g)/dose)===1?" dose":" doses")}</b><i>de ${f(dose,1)} g (receita atual)</i></div></div>
    ${pc!=null?`<div class="pfBar"><span style="width:${pc}%"></span></div>`:""}
-   ${(()=>{const t=(v.t||[])[i];const bt=typeof BAL!=="undefined"&&BAL.on&&BAL.w!=null;return `<div class="pfW"><input class="txt" type="number" inputmode="decimal" min="0" step="0.1" id="pfg_${k}_${i}" placeholder="Peso (g)" aria-label="Peso de café no pote"><button class="btn" type="button" data-pfg="${k}|${i}">Salvar</button><button class="btn pri" type="button" data-pfp="${k}|${i}">${t==null?"Pesar pote vazio":"Pesar na balança"}</button></div><div class="pfLive">${bt?`Balança: ${f(BAL.w,1)} g`+(t!=null?` · tara do pote ${f(t,1)} g → café ${f(Math.max(0,BAL.w-t),1)} g`:" · coloque o pote vazio e toque em Pesar pote vazio"):(t!=null?`Tara do pote: ${f(t,1)} g · conecte a balança na aba Balança para pesar`:"Sem balança conectada: corrija o peso à mão, ou conecte a balança na aba Balança")}</div>`})()}
+   ${(()=>{const t=(v.t||[])[i];const bt=typeof BAL!=="undefined"&&BAL.on&&BAL.w!=null;return `<div class="pfW"><input class="txt" type="number" inputmode="decimal" min="0" step="0.1" id="pfg_${k}_${i}" placeholder="Peso (g)" aria-label="Peso de café no pote"><button class="btn" type="button" data-pfg="${k}|${i}">Salvar</button><button class="btn pri" type="button" data-pfp="${k}|${i}">${t==null?"Pesar pote vazio":"Pesar na balança"}</button></div><div class="pfLive" data-pfl2="${k}|${i}">${pfLiveTxt(k,i)}</div>`})()}
    <dl><dt>No pote desde</dt><dd>${q?q+(qd!=null?" · há "+qd+" dia"+(qd===1?"":"s"):""):"sem registro"}</dd>
    <dt>Torra</dt><dd>${c.data?dataBR(c.data)+(dd!=null?" · há "+dd+" dia"+(dd===1?"":"s"):""):"não informada"}</dd>
    ${c.origem||c.produtor?`<dt>Origem</dt><dd>${esc([c.origem,c.produtor].filter(Boolean).join(" · "))}</dd>`:""}
@@ -2990,11 +3008,14 @@ function pfCard(k,l,v,i){const id=v.p[i];const esp=pfEspelho(k,i);const ttl=`${e
 function pfTela(){const d=$("potFull");if(!d)return;const L=pfLocs();const T=potesTodos();
   const n=(k)=>{const v=k===LOCPOT?POT:T[k];return v?cheios(v):0};
   let h=`<div class="pfTop"><b>Potes</b><button class="btn" type="button" id="pfX">Fechar</button></div><div class="pfLoc"><button type="button" data-pfl="todos" aria-pressed="${PF.loc==="todos"}">Todos</button>${L.map(({l,k})=>`<button type="button" data-pfl="${l.id}" aria-pressed="${PF.loc===l.id}">${esc(l.curto||l.n)} · ${n(k)}</button>`).join("")}</div>`;
+  const SL=[];
   for(const {l,k} of L){if(PF.loc!=="todos"&&PF.loc!==l.id)continue;const v=k===LOCPOT?POT:(T[k]||{n:0,p:[],g:[],u:[],log:[]});let N=+v.n||0;if(k==="calcPotesViagem")N=Math.max(N,3);if(!N)continue;
-    h+=`<p class="pfH">${esc(l.n)}</p>`;v.p=v.p||[];v.g=v.g||[];const vz=[];for(let i=0;i<N;i++){if(v.p[i]||PF.ed===k+"|"+i)h+=pfCard(k,l,v,i);else vz.push(i)}
-    if(vz.length)h+=`<div class="pfC"><div class="pfVz">Vazios: ${vz.map(i=>`<a href="#" data-pfe="${k}|${i}" title="Informar o pote">Pote ${i+1}${pfInfo(k,i)?" · "+esc(pfInfo(k,i).cap||pfInfo(k,i).marca||""):""}</a>`).join("")}</div></div>`}
-  d.innerHTML=h}
-setInterval(()=>{try{if(PF.open&&BAL.on&&!PF.ed&&!document.activeElement.closest("#potFull input"))document.querySelectorAll("#potFull .pfLive").length&&pfTela()}catch(e){}},1500);
+    v.p=v.p||[];v.g=v.g||[];const vz=[];for(let i=0;i<N;i++){if(v.p[i]||PF.ed===k+"|"+i)SL.push({id:k+"|"+i,h:pfCard(k,l,v,i)});else vz.push(i)}
+    if(vz.length)SL.push({id:k+"|vz",h:`<div class="pfC"><div class="pfK"><span>${esc(l.curto||l.n)}</span></div><div class="pfVz">Vazios: ${vz.map(i=>`<a href="#" data-pfe="${k}|${i}" title="Informar o pote">Pote ${i+1}${pfInfo(k,i)?" · "+esc(pfInfo(k,i).cap||pfInfo(k,i).marca||""):""}</a>`).join("")}</div></div>`})}
+  const at=Math.max(0,SL.findIndex(x=>x.id===PF.cur));
+  h+=`<div class="pfNav"><span id="pfPos">${SL.length?(at+1)+" de "+SL.length:"Nenhum pote"}</span><span class="pfDots">${SL.map((x,j)=>`<i class="${j===at?"on":""}"></i>`).join("")}</span></div><div class="pfSw" id="pfSw">${SL.map(x=>`<div class="pfSl" data-pfsl="${x.id}">${x.h}</div>`).join("")}</div>`;
+  d.innerHTML=h;const sw=$("pfSw");if(sw){sw.scrollLeft=at*sw.clientWidth;let tm=0;sw.onscroll=()=>{clearTimeout(tm);tm=setTimeout(()=>{const j=Math.round(sw.scrollLeft/Math.max(1,sw.clientWidth)),el=sw.children[j];if(!el)return;PF.cur=el.dataset.pfsl;$("pfPos").textContent=(j+1)+" de "+sw.children.length;d.querySelectorAll(".pfDots i").forEach((x,q)=>x.classList.toggle("on",q===j))},80)}}pfAvalFill()}
+setInterval(()=>{try{if(!PF.open||!BAL.on)return;document.querySelectorAll("#potFull [data-pfl2]").forEach(el=>{const[k,i]=el.dataset.pfl2.split("|");const t=pfLiveTxt(k,+i);if(el.innerHTML!==t)el.innerHTML=t;const b=document.querySelector(`[data-pfp="${k}|${i}"]`);if(b){const tx=(pfDados(k).t||[])[+i]==null?"Pesar pote vazio":"Pesar na balança";if(b.textContent!==tx)b.textContent=tx}})}catch(e){}},700);
 function pfAbre(){if(typeof BF!=="undefined"&&BF.open)bfFecha();PF.open=true;$("potFull").hidden=false;try{document.querySelectorAll("#tabs [aria-current]").forEach(x=>x.removeAttribute("aria-current"));$("tabPot").setAttribute("aria-current","page")}catch(e){}pfTela();$("potFull").scrollTop=0}
 function pfFecha(){PF.open=false;PF.ed=null;$("potFull").hidden=true;try{$("tabPot").removeAttribute("aria-current");const p=document.body.dataset.pag;const b=document.querySelector(`#tabs [data-ir="${p}"]`);if(b)b.setAttribute("aria-current","page")}catch(e){}}
 {const d=document.createElement("div");d.id="potFull";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-label","Potes");document.body.appendChild(d);
