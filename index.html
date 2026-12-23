@@ -96,6 +96,8 @@
 
 #potFull .pfLive{display:grid;gap:8px}
 #potFull .pfCon{justify-self:start}
+
+#potFull .pfRet{border-color:#b5523b!important;color:#e07a5f!important}
 </style>
 <title>Calculadora de Extração</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -459,7 +461,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 172 · 20/12/2026 · Botão Conectar balança dentro do card do pote · Potes e Balança abrem no primeiro toque, mesmo com outra janela aberta · Aba Potes: um pote por vez, deslize para o lado para trocar; abre mais rápido; backup mostra e traz os pesos dos potes · Aba Potes com marca, capacidade e tipo, peso corrigível à mão ou pela balança; busca do café pelo nome; HiBrew H10B e acessórios 51 mm · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 174 · 23/12/2026 · Retirar pote em Potes › Editar (renumera os seguintes) · Prestina: receita do Jeff com pré-infusão e bypass (1:16) · Botão Conectar balança dentro do card do pote · Potes e Balança abrem no primeiro toque, mesmo com outra janela aberta · Aba Potes: um pote por vez, deslize para o lado para trocar; abre mais rápido; backup mostra e traz os pesos dos potes · Aba Potes com marca, capacidade e tipo, peso corrigível à mão ou pela balança; busca do café pelo nome; HiBrew H10B e acessórios 51 mm · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -992,6 +994,9 @@ const G=m=>m.grp||m.id, vn=m=>m.rn||(m.grp?m.n.replace(/^[^·]*·\s*/,""):"Recei
  {id:"wacaco",dev:"Prestina",rn:"Prestina · Padrão (1:16)",n:"Wacaco",cls:"Média",q:240,qs:10,r:[14,18,16,0.5],temp:"93 °C",tempo:"2:30 a 2:45",g:gPres,
   steps:(c,a)=>[["Preparo",`Encaixe o filtro de inox, coloque os ${f(c,1)} g de café na câmara e nivele`],["0:00",`Despeje os ${g(a)} de água quente (no máximo até a linha Max) e mexa 3 vezes`],["0:15","Feche a tampa e deixe em imersão: a válvula segura a água"],["2:00","Encaixe a xícara e pressione com força constante, em cerca de 30 s"],["2:30–2:45","Fim do preparo"]],
   tip:"Prestina: cafeteira híbrida de imersão e pressão, 240 ml de capacidade, filtro de inox. A válvula retém a água durante a imersão e abre ao pressionar a xícara. Moagem média; se a prensagem ficar dura, abra 3 cliques. A Wacaco não informa dose nem tempo: 15 g e 2 min de imersão são ponto de partida."},
+ {id:"wPresJ",grp:"wacaco",dev:"Prestina",rn:"Prestina · Pré-infusão + bypass (1:16) · receita do Jeff",n:"Wacaco",cls:"Média",q:304,qs:4,r:[14,18,16,0.5],temp:"93 °C",tempo:"2:30 a 3:00",g:gPres,
+  steps:(c,a)=>{const b=Math.min(240,Math.round(c*12)),pi=Math.round(c*2),bp=Math.max(0,Math.round(a-b));return [["Preparo",`Moa ${f(c,1)} g, encaixe o filtro de inox e coloque o café na câmara. Separe ${g(b)} de água a 93 °C para a Prestina${bp?` e ${g(bp)} para completar na xícara`:""}`],["0:00",`Pré-infusão: ${g(pi)} de água, mexa 3 vezes`],["0:30",`Complete até ${g(b)} e mexa de leve 2 vezes; tampe`],["2:00","Encaixe a xícara e pressione devagar, em 20 a 30 s, sem forçar no final"],["2:30",bp?`Junte os ${g(bp)} de água quente na xícara (total ${g(a)}, 1:16)`:"Fim do preparo"]]},
+  tip:"Para cafés florais e de torra clara (como um Geisha): pré-infusão de 30 s e 2 min de imersão. A Prestina comporta 240 ml, então o café é preparado em 1:12 e completado com água na xícara até 1:16. Ácido ou ralo: moa 2 cliques mais fino ou estenda a imersão para 2:30. Amargo ou prensa dura: 2 cliques mais grosso."},
  {id:"wPresPC",grp:"wacaco",dev:"Prestina",rn:"Prestina · Pirados por Café (1:12 + bypass)",n:"Wacaco",cls:"Média-fina",q:180,qs:10,r:[11,13,12,0.5],temp:"95 °C",tempo:"2:30 a 3:00",g:(M.find(x=>x.id==="v60")||{}).g||gPres,
   steps:(c,a)=>[["Preparo",`Encaixe o filtro e coloque os ${f(c,1)} g de café moído na câmara`],["0:00",`Despeje os ${g(a)} de água a 95 °C e mexa 5 vezes. Não tampe ainda`],["1:00","Mexa de novo 5 vezes e tampe"],["2:00","Encaixe a xícara e pressione até o fim (pede mais força que a AeroPress por causa da válvula)"],["2:30",`Bypass: complete com ${g(a*20/180)} de água quente e misture`],["2:30–3:00","Fim do preparo"]],
   tip:"Receita do vídeo do Pirados por Café: 15 g em moagem média-fina (tipo V60; a Wacaco indica média), 180 ml a 95 °C (torra clara pede mais energia), mexer 5 vezes, esperar 1 min sem tampar, mexer mais 5, tampar, pressionar aos 2:00 até o fim e completar com 20 ml de água quente (bypass). Concentra a extração e depois ajusta a força. No vídeo saiu floral, com especiarias, mais encorpado pela oleosidade do filtro de inox."},
@@ -2824,7 +2829,7 @@ $("tabs").addEventListener("click",e=>{if(!e.target.closest("[data-ir],#tabPot,#
   document.querySelectorAll(".cVeil").forEach(v=>v.remove())},true);
 $("avRecOn").addEventListener("change",e=>{$("avRecN").hidden=!e.target.checked;if(e.target.checked)$("avRecN").focus()});
 // ===== Airscape: o mesmo pote aparece em Itabira (pote 10) e na viagem (v144) =====
-const AIR_I=9,AIRP=[[9,1],[11,0]],AIRI=[[9,"Preto"],[10,"Preto"],[11,"Vermelho"]];
+let AIR_I=9,AIRP=[[9,1],[11,0]],AIRI=[[9,"Preto"],[10,"Preto"],[11,"Vermelho"]];try{const x=JSON.parse(localStorage.getItem("calcAirP")||"null");if(x&&Array.isArray(x.p)&&Array.isArray(x.i)){AIRP=x.p;AIRI=x.i;AIR_I=(AIRP[0]||[9])[0]}}catch(e){}
 function airEspelha(){try{const um=(de,para,a,b)=>{para.p[b]=de.p[a]||"";para.g=para.g||[];para.g[b]=(de.g||[])[a]??null;para.u=para.u||[];para.u[b]=(de.u||[])[a]??null;if(de.t&&de.t[a]!=null){para.t=para.t||[];para.t[b]=de.t[a]}};
   if(LOCPOT==="calcPotes"){const v=JSON.parse(localStorage.getItem("calcPotesViagem")||"null")||{n:3,p:[],g:[],u:[],h:[],log:[]};v.n=Math.max(3,+v.n||1);v.p=Array.isArray(v.p)?v.p:[];let m=0;for(const[a,b]of AIRP)if((POT.n||0)>a){um(POT,v,a,b);m=1}if(m)localStorage.setItem("calcPotesViagem",JSON.stringify(v))}
   else if(LOCPOT==="calcPotesViagem"){const i=JSON.parse(localStorage.getItem("calcPotes")||"null");if(!i||!Array.isArray(i.p))return;let m=0;for(const[a,b]of AIRP)if((i.n||0)>a){um(POT,i,b,a);m=1}if(m)localStorage.setItem("calcPotes",JSON.stringify(i))}}catch(e){}}
@@ -2885,7 +2890,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#tBipT")){bipaDestrav
 try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&h[2]>=79&&h[2]<=91&&!["prensa","cold","moka","aeropress","sifao"].includes(G(m))){h[2]=90;h[1]=Math.max(h[1],90);h[0]=Math.min(h[0],86)}}}catch(e){}
 
 // ===== v160: o app confere sozinho se há versão nova (version.txt) e se recarrega; resolve o Bluefy preso em versão antiga =====
-const APPV=172;
+const APPV=174;
 async function checaVersao(){try{if(!/github\.io$/.test(location.hostname))return;
   const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=parseInt((await r.text()).trim(),10);
   if(!(v>APPV))return;const k="calcRecarga"+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
@@ -2977,6 +2982,19 @@ try{if(!localStorage.getItem("calcV169air")){const i=JSON.parse(localStorage.get
     localStorage.setItem("calcPotes",JSON.stringify(i))}
   localStorage.setItem("calcV169air","1");try{loadPot();renderPotes()}catch(e){}}}catch(e){}
 
+
+// ===== v174: retirar um pote de vez, renumerando os seguintes =====
+function pfPodeRetirar(k){if(k==="calcPotesViagem")return false;try{const l=CFG.locais.find(x=>(x.pkey||("calcPotes_"+x.id))===k);if(l&&(l.mini||l.usaPotesDe))return false}catch(e){}return(pfDados(k).n||0)>1}
+function potRetira(k,i){try{if(k===LOCPOT){try{savePot.__raw?savePot.__raw():localStorage.setItem(LOCPOT,JSON.stringify(POT))}catch(e){}}
+  const v=JSON.parse(localStorage.getItem(k)||"null");if(!v||!Array.isArray(v.p))return false;const N=Math.max(+v.n||0,v.p.length);if(i<0||i>=N||N<=1)return false;
+  const nome=v.p[i]?potNome(v.p[i]):"vazio";
+  for(const f of["p","g","u","t","tr","tc"])if(Array.isArray(v[f])&&v[f].length>i)v[f].splice(i,1);
+  v.n=N-1;const d=new Date(),p2=n=>String(n).padStart(2,"0");v.log=Array.isArray(v.log)?v.log:[];v.log.unshift(`${p2(d.getDate())}/${p2(d.getMonth()+1)} ${p2(d.getHours())}:${p2(d.getMinutes())} · Pote ${i+1} retirado (${nome}); os seguintes foram renumerados`);v.log=v.log.slice(0,40);
+  localStorage.setItem(k,JSON.stringify(v));
+  // marca, capacidade, cor e tipo acompanham o novo número
+  try{const A=pfInfoAll();if(A[k]&&A[k].i){const o={};for(const[j,x]of Object.entries(A[k].i)){const n=+j;if(n<i)o[n]=x;else if(n>i)o[n-1]=x}A[k].i=o;localStorage.setItem("calcPotesInfo",JSON.stringify(A))}}catch(e){}
+  if(k==="calcPotes"){AIRP=AIRP.filter(([a])=>a!==i).map(([a,b])=>[a>i?a-1:a,b]);AIRI=AIRI.filter(([a])=>a!==i).map(([a,c])=>[a>i?a-1:a,c]);AIR_I=(AIRP.find(x=>x[1]===0)||AIRP[0]||[-1])[0];localStorage.setItem("calcAirP",JSON.stringify({p:AIRP,i:AIRI}))}
+  if(k===LOCPOT){loadPot();potSel=-1;usoPote=-1;potArm=-1}try{renderPotes()}catch(e){}return true}catch(e){return false}}
 // ===== v169: aba Potes em tela cheia: todos os potes de todos os locais, com a ficha do café e do pote =====
 const PF={open:false,loc:"todos",ed:null};
 function pfInfoAll(){try{return JSON.parse(localStorage.getItem("calcPotesInfo")||"{}")||{}}catch(e){return{}}}
@@ -2989,7 +3007,7 @@ function pfDiasDM(dm){if(!dm)return null;const[d,mo]=dm.split(" ")[0].split("/")
 function pfRec(id){const r=(REC||[]).find(x=>x.cafeId===id);if(!r)return"";try{return `${MN[r.met]||r.met} · ${GN[r.moe]||r.moe} ${gD(r.gr,r.moe)} · ${f(r.c,1)} g`}catch(e){return""}}
 function pfCard(k,l,v,i){const id=v.p[i];const esp=pfEspelho(k,i);const ttl=`${esc(l.curto||l.n)} · Pote ${i+1}${esp?" · também "+(k==="calcPotes"?"na viagem (pote "+(esp[1]+1)+")":"em Itabira (pote "+(esp[1]+1)+")"):""}`;
   const inf=pfInfo(k,i);const ed=PF.ed===k+"|"+i;
-  const edt=ed?`<div class="pfE"><button class="btn" type="button" data-pfair style="grid-column:1/-1">Usar padrão Airscape 4" (0,95 L)</button><input class="txt" id="pfMa" placeholder="Marca" value="${esc(inf&&inf.marca||"")}"><input class="txt" id="pfCa" placeholder="Capacidade (ex.: 500 ml)" value="${esc(inf&&inf.cap||"")}"><input class="txt" id="pfTa" type="number" inputmode="decimal" step="0.1" placeholder="Peso vazio (tara, g)" value="${(pfDados(k).t||[])[i]??""}"><input class="txt" id="pfCo" list="pfCores" placeholder="Cor (ex.: preto)" value="${esc(inf&&inf.cor||"")}"><datalist id="pfCores"><option value="Preto"><option value="Vermelho"><option value="Branco"><option value="Inox"><option value="Verde"><option value="Azul"></datalist><input class="txt" id="pfTi" list="pfTipos" placeholder="Tipo (ex.: hermético com válvula)" value="${esc(inf&&inf.tipo||"")}"><datalist id="pfTipos"><option value="Hermético com pistão e válvula"><option value="Hermético com válvula"><option value="A vácuo (bomba)"><option value="Vidro com tampa hermética"><option value="Lata com tampa"><option value="Cerâmica com tampa"><option value="Plástico com tampa"></datalist><button class="btn" type="button" data-pfx>Cancelar</button><button class="btn pri" type="button" data-pfs="${k}|${i}">Salvar</button></div>`:"";
+  const edt=ed?`<div class="pfE"><button class="btn" type="button" data-pfair style="grid-column:1/-1">Usar padrão Airscape 4" (0,95 L)</button><input class="txt" id="pfMa" placeholder="Marca" value="${esc(inf&&inf.marca||"")}"><input class="txt" id="pfCa" placeholder="Capacidade (ex.: 500 ml)" value="${esc(inf&&inf.cap||"")}"><input class="txt" id="pfTa" type="number" inputmode="decimal" step="0.1" placeholder="Peso vazio (tara, g)" value="${(pfDados(k).t||[])[i]??""}"><input class="txt" id="pfCo" list="pfCores" placeholder="Cor (ex.: preto)" value="${esc(inf&&inf.cor||"")}"><datalist id="pfCores"><option value="Preto"><option value="Vermelho"><option value="Branco"><option value="Inox"><option value="Verde"><option value="Azul"></datalist><input class="txt" id="pfTi" list="pfTipos" placeholder="Tipo (ex.: hermético com válvula)" value="${esc(inf&&inf.tipo||"")}"><datalist id="pfTipos"><option value="Hermético com pistão e válvula"><option value="Hermético com válvula"><option value="A vácuo (bomba)"><option value="Vidro com tampa hermética"><option value="Lata com tampa"><option value="Cerâmica com tampa"><option value="Plástico com tampa"></datalist><button class="btn" type="button" data-pfx>Cancelar</button><button class="btn pri" type="button" data-pfs="${k}|${i}">Salvar</button>${pfPodeRetirar(k)?`<button class="btn pfRet" type="button" data-pfret="${k}|${i}" style="grid-column:1/-1">${PF.ret===k+"|"+i?(id?`Confirmar: retirar o Pote ${i+1} com o ${esc(potNome(id))} dentro`:`Confirmar: retirar o Pote ${i+1}`):"Retirar este pote"}</button>${PF.ret===k+"|"+i?`<small style="grid-column:1/-1;color:var(--muted)">Os potes seguintes mudam de número (o ${i+2} vira ${i+1}).${pfEspelho(k,i)?" Este pote deixa de aparecer também na viagem.":""}${id?" Se quiser guardar o café, mova-o para outro pote antes.":""}</small>`:""}`:""}</div>`:"";
   const potLin=`<dt>Pote</dt><dd>${inf?esc([inf.marca,inf.cap,inf.cor,inf.tipo].filter(Boolean).join(" · ")):"sem características"} · <a href="#" data-pfe="${k}|${i}">${inf?"editar":"informar"}</a></dd>`;
   if(!id)return `<div class="pfC vz"><div><div class="pfK"><span>${ttl}</span></div><div class="pfN">Vazio</div>${inf&&!ed?`<div class="pfK"><span>${esc([inf.marca,inf.cap,inf.cor,inf.tipo].filter(Boolean).join(" · "))}</span></div>`:""}</div><a href="#" data-pfe="${k}|${i}" style="font-size:.84rem">${inf?"editar pote":"informar pote"}</a>${edt?`<div style="grid-column:1/-1">${edt}</div>`:""}</div>`;
   const c=CAF.find(x=>x.id===id)||{},g=v.g[i],u=(v.u||[])[i]||{},dd=dias(c.data);let dose=16;try{dose=calc(cur()).c}catch(e){}
@@ -3029,7 +3047,8 @@ function pfFecha(){PF.open=false;PF.ed=null;$("potFull").hidden=true;try{$("tabP
   if(t.closest("#pfX")){pfFecha();return}
   if(b=t.closest("[data-pfl]")){PF.loc=b.dataset.pfl;pfTela();return}
   if(b=t.closest("[data-pfe]")){e.preventDefault();PF.ed=b.dataset.pfe;pfTela();return}
-  if(t.closest("[data-pfx]")){PF.ed=null;pfTela();return}
+  if(t.closest("[data-pfx]")){PF.ed=null;PF.ret=null;pfTela();return}
+  if(b=t.closest("[data-pfret]")){const id=b.dataset.pfret;if(PF.ret!==id){PF.ret=id;pfTela();return}const[k,i]=id.split("|");PF.ret=null;PF.ed=null;const ok=potRetira(k,+i);PF.cur=null;pfTela();try{toast(ok?`Pote ${+i+1} retirado`:"Não foi possível retirar")}catch(_){}return}
   if(t.closest("[data-pfcon]")){try{$("bConn").click()}catch(e){}return}
   if(t.closest("[data-pfair]")){$("pfMa").value="Airscape (Planetary Design)";$("pfCa").value='0,95 L (4")';$("pfTi").value="Hermético com pistão e válvula";$("pfCo").focus();return}
   if(b=t.closest("[data-pfg]")){const[k,i]=b.dataset.pfg.split("|");const inp=document.getElementById(`pfg_${k}_${i}`);const g=Number(String(inp&&inp.value||"").replace(",","."));if(!(inp&&inp.value!==""&&g>=0)){try{toast("Digite o peso em gramas")}catch(_){}return}pfSetPeso(k,+i,Math.round(g*10)/10,"peso corrigido");pfTela();try{toast(`Pote ${+i+1}: ${f(g,1)} g`)}catch(_){}return}
