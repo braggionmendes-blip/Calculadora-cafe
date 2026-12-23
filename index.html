@@ -85,7 +85,9 @@
 #potFull .pfAv .gr svg{width:30px;height:30px}
 #potFull .pfAv .gr .of{--b:url(#bgo);--k:#161311;--h:0;opacity:.75}
 
-#potFull{overflow:hidden;display:flex!important;flex-direction:column;gap:12px;padding-bottom:8px}
+#potFull{overflow:hidden;flex-direction:column;gap:12px;padding-bottom:8px}
+#potFull:not([hidden]){display:flex!important}
+#potFull[hidden]{display:none!important}
 #potFull>*{flex:0 0 auto}
 #potFull>.pfSw{flex:1 1 auto;min-height:0}
 #potFull .pfNav #pfPos{white-space:nowrap}
@@ -495,7 +497,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 176 · 23/12/2026 · Fila de consumo com local de cada café e filtro por local · Fila de consumo na aba Potes; Potes visíveis (esconder sem retirar) e números para ir direto a cada pote · Retirar pote em Potes › Editar (renumera os seguintes) · Prestina: receita do Jeff com pré-infusão e bypass (1:16) · Botão Conectar balança dentro do card do pote · Potes e Balança abrem no primeiro toque, mesmo com outra janela aberta · Aba Potes: um pote por vez, deslize para o lado para trocar; abre mais rápido; backup mostra e traz os pesos dos potes · Aba Potes com marca, capacidade e tipo, peso corrigível à mão ou pela balança; busca do café pelo nome; HiBrew H10B e acessórios 51 mm · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 177 · 23/12/2026 · Corrige a tela Café vazia ao tocar em Bora fazer esse café · Fila de consumo com local de cada café e filtro por local · Fila de consumo na aba Potes; Potes visíveis (esconder sem retirar) e números para ir direto a cada pote · Retirar pote em Potes › Editar (renumera os seguintes) · Prestina: receita do Jeff com pré-infusão e bypass (1:16) · Botão Conectar balança dentro do card do pote · Potes e Balança abrem no primeiro toque, mesmo com outra janela aberta · Aba Potes: um pote por vez, deslize para o lado para trocar; abre mais rápido; backup mostra e traz os pesos dos potes · Aba Potes com marca, capacidade e tipo, peso corrigível à mão ou pela balança; busca do café pelo nome; HiBrew H10B e acessórios 51 mm · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -2924,7 +2926,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#tBipT")){bipaDestrav
 try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&h[2]>=79&&h[2]<=91&&!["prensa","cold","moka","aeropress","sifao"].includes(G(m))){h[2]=90;h[1]=Math.max(h[1],90);h[0]=Math.min(h[0],86)}}}catch(e){}
 
 // ===== v160: o app confere sozinho se há versão nova (version.txt) e se recarrega; resolve o Bluefy preso em versão antiga =====
-const APPV=176;
+const APPV=177;
 async function checaVersao(){try{if(!/github\.io$/.test(location.hostname))return;
   const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=parseInt((await r.text()).trim(),10);
   if(!(v>APPV))return;const k="calcRecarga"+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
