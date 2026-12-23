@@ -85,7 +85,10 @@
 #potFull .pfAv .gr svg{width:30px;height:30px}
 #potFull .pfAv .gr .of{--b:url(#bgo);--k:#161311;--h:0;opacity:.75}
 
-#potFull{overflow:hidden;grid-template-rows:auto auto auto minmax(0,1fr);align-content:stretch;padding-bottom:8px}
+#potFull{overflow:hidden;display:flex!important;flex-direction:column;gap:12px;padding-bottom:8px}
+#potFull>*{flex:0 0 auto}
+#potFull>.pfSw{flex:1 1 auto;min-height:0}
+#potFull .pfNav #pfPos{white-space:nowrap}
 #potFull .pfNav{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
 #potFull .pfDots{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 #potFull .pfDots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
@@ -98,6 +101,30 @@
 #potFull .pfCon{justify-self:start}
 
 #potFull .pfRet{border-color:#b5523b!important;color:#e07a5f!important}
+
+#potFull .pfDots{gap:6px}
+#potFull .pfDots button{min-width:30px;height:28px;padding:0 8px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-size:.78rem;cursor:pointer}
+#potFull .pfDots button.on{background:var(--accent);border-color:var(--accent);color:#1a1310;font-weight:600}
+#potFull .pfVisL{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+#potFull .pfVisL button{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;cursor:pointer;opacity:.55}
+#potFull .pfVisL button[aria-pressed="true"]{border-color:var(--accent);color:var(--fg);opacity:1}
+#potFull .pfVisL small{font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#potFull .fcSeg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+#potFull .fcSeg button{border:0;border-radius:10px;padding:10px;background:none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+#potFull .fcSeg button[aria-pressed="true"]{background:var(--accent);color:#1a1310}
+#potFull .fcL{margin-bottom:12px}
+#potFull .fcI{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+#potFull .fcI:first-of-type{border-top:0}
+#potFull .fcN{font-family:"Permanent Marker",cursive;font-size:1.25rem;color:var(--accent);min-width:34px}
+#potFull .fcT{display:grid;gap:3px;min-width:0}
+#potFull .fcT small{color:var(--muted);font-size:.8rem}
+#potFull .fcS{font-size:.8rem}
+#potFull .fcS.ok{color:#6fcf8f}#potFull .fcS.av{color:var(--accent)}#potFull .fcS.al{color:#e07a5f;font-weight:600}
+#potFull .fcX .fcN{color:#e07a5f}
+#potFull .fcGo{color:var(--muted);font-size:1.4rem;line-height:1}
+#potFull .fcPor{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#potFull .fcPor button{border:1px solid var(--accent);background:none;color:var(--fg);border-radius:12px;padding:6px 10px;font:inherit;font-size:.8rem;cursor:pointer}
 </style>
 <title>Calculadora de Extração</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -461,7 +488,7 @@ body.locKitPen #pSelPk [data-pv="inox"],body.locKitPen #pSel option[value="inox"
   <header>
     <h1>Calculadora de Café</h1>
     <p class="sub">Registre o café, escolha o método e o moedor e ajuste água, proporção e moagem. Salve as receitas de que gostar.</p>
-    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 174 · 23/12/2026 · Retirar pote em Potes › Editar (renumera os seguintes) · Prestina: receita do Jeff com pré-infusão e bypass (1:16) · Botão Conectar balança dentro do card do pote · Potes e Balança abrem no primeiro toque, mesmo com outra janela aberta · Aba Potes: um pote por vez, deslize para o lado para trocar; abre mais rápido; backup mostra e traz os pesos dos potes · Aba Potes com marca, capacidade e tipo, peso corrigível à mão ou pela balança; busca do café pelo nome; HiBrew H10B e acessórios 51 mm · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
+    <p class="sub" style="font-size:.78rem;margin-top:4px">Versão 175 · 23/12/2026 · Fila de consumo na aba Potes; Potes visíveis (esconder sem retirar) e números para ir direto a cada pote · Retirar pote em Potes › Editar (renumera os seguintes) · Prestina: receita do Jeff com pré-infusão e bypass (1:16) · Botão Conectar balança dentro do card do pote · Potes e Balança abrem no primeiro toque, mesmo com outra janela aberta · Aba Potes: um pote por vez, deslize para o lado para trocar; abre mais rápido; backup mostra e traz os pesos dos potes · Aba Potes com marca, capacidade e tipo, peso corrigível à mão ou pela balança; busca do café pelo nome; HiBrew H10B e acessórios 51 mm · Tela de início, cadastro e Configurações: locais, métodos, moedores, balanças, acessórios, peneiras e mini potes editáveis</p>
     <button class="btn pri" id="novoCafe" type="button" style="margin-top:10px">Preparar um novo café</button>
     <div id="avPend" hidden style="margin-top:10px;display:grid;gap:6px"></div>
   </header>
@@ -1699,7 +1726,7 @@ function recAtual(nm){const m=cur(),k=calc(m),nome=(nm||"").trim()||`${m.n} · $
   return({ori:G(m)==="origami"&&m.id!=="vKal"?(st.ori||"wave"):undefined,k46:m.k46?{s:(st.k46||{}).s||"eq",c:(st.k46||{}).c||"normal"}:undefined,sd:sdOn(m)?{on:true,t200:st.sd.t200}:undefined,acc:accOf(m)||undefined,pen:{...st.pen},nome,cafeId:(!ISD(st.csel)&&st.csel!=="novo")?st.csel:undefined,cafe:snap,met:m.id,moe:st.moe,base:baseOf(m),x:Math.round(k.b),c:Math.round(k.c*10)/10,q:m.dose?k.q:Math.round(k.a),a:Math.round(k.a*10)/10,r:k.r,gr:gv})}
 $("salvar").onclick=()=>{REC.unshift(recAtual($("nome").value));
   saveRec();rsel=0;$("nome").value="";toast("Receita salva");render()};
-const CFGK=["calcCfg","calcBalU","calcMetU","calcMoeU","calcKits","calcPotesInfo"];
+const CFGK=["calcCfg","calcBalU","calcMetU","calcMoeU","calcKits","calcPotesInfo","calcPotesOcultos","calcAirP"];
 function cfgTodos(){const o={};for(const k of CFGK){try{const v=localStorage.getItem(k);if(v!=null)o[k]=JSON.parse(v)}catch(e){}}return o}
 function undoSalva(){try{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^calc/.test(k)&&k!=="calcUndo")o[k]=localStorage.getItem(k)}localStorage.setItem("calcUndo",JSON.stringify({t:Date.now(),d:o}));$("bkUndo").hidden=false}catch(e){}}
 function potesKey(k){if(k===LOCPOT)return JSON.parse(JSON.stringify(POT));try{const x=JSON.parse(localStorage.getItem(k)||"null");return x&&typeof x==="object"?x:null}catch(e){return null}}
@@ -2890,7 +2917,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#tBipT")){bipaDestrav
 try{for(const m of M){const h=m.g&&m.g.hibrew;if(h&&h[2]>=79&&h[2]<=91&&!["prensa","cold","moka","aeropress","sifao"].includes(G(m))){h[2]=90;h[1]=Math.max(h[1],90);h[0]=Math.min(h[0],86)}}}catch(e){}
 
 // ===== v160: o app confere sozinho se há versão nova (version.txt) e se recarrega; resolve o Bluefy preso em versão antiga =====
-const APPV=174;
+const APPV=175;
 async function checaVersao(){try{if(!/github\.io$/.test(location.hostname))return;
   const r=await fetch("version.txt?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=parseInt((await r.text()).trim(),10);
   if(!(v>APPV))return;const k="calcRecarga"+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");
@@ -2993,8 +3020,39 @@ function potRetira(k,i){try{if(k===LOCPOT){try{savePot.__raw?savePot.__raw():loc
   localStorage.setItem(k,JSON.stringify(v));
   // marca, capacidade, cor e tipo acompanham o novo número
   try{const A=pfInfoAll();if(A[k]&&A[k].i){const o={};for(const[j,x]of Object.entries(A[k].i)){const n=+j;if(n<i)o[n]=x;else if(n>i)o[n-1]=x}A[k].i=o;localStorage.setItem("calcPotesInfo",JSON.stringify(A))}}catch(e){}
+  try{const A=pfOcAll();if(Array.isArray(A[k])){A[k]=A[k].filter(n=>n!==i).map(n=>n>i?n-1:n);localStorage.setItem("calcPotesOcultos",JSON.stringify(A))}}catch(e){}
   if(k==="calcPotes"){AIRP=AIRP.filter(([a])=>a!==i).map(([a,b])=>[a>i?a-1:a,b]);AIRI=AIRI.filter(([a])=>a!==i).map(([a,c])=>[a>i?a-1:a,c]);AIR_I=(AIRP.find(x=>x[1]===0)||AIRP[0]||[-1])[0];localStorage.setItem("calcAirP",JSON.stringify({p:AIRP,i:AIRI}))}
   if(k===LOCPOT){loadPot();potSel=-1;usoPote=-1;potArm=-1}try{renderPotes()}catch(e){}return true}catch(e){return false}}
+
+// ===== v175: escolher quais potes ficam visíveis (sem retirar) =====
+function pfOcAll(){try{const x=JSON.parse(localStorage.getItem("calcPotesOcultos")||"{}");return x&&typeof x==="object"?x:{}}catch(e){return{}}}
+function pfOculto(k,i){const a=pfOcAll()[k];return Array.isArray(a)&&a.includes(+i)}
+function pfOcTroca(k,i){const A=pfOcAll();const a=new Set(A[k]||[]);a.has(+i)?a.delete(+i):a.add(+i);A[k]=[...a].sort((x,y)=>x-y);localStorage.setItem("calcPotesOcultos",JSON.stringify(A));const e=pfEspelho(k,+i);if(e){const B=pfOcAll();const b=new Set(B[e[0]]||[]);A[k].includes(+i)?b.add(e[1]):b.delete(e[1]);B[e[0]]=[...b].sort((x,y)=>x-y);localStorage.setItem("calcPotesOcultos",JSON.stringify(B))}try{renderPotes()}catch(_){}}
+function pfVisTela(L,T){return `<div class="pfC pfVis"><div class="pfK"><span>Potes visíveis</span></div><p class="pfLive" style="margin:0 0 8px">Toque para mostrar ou esconder. Um pote escondido continua guardado, com café, peso e histórico; só deixa de aparecer nas listas.</p>${L.map(({l,k})=>{const v=k===LOCPOT?POT:(T[k]||{n:0,p:[]});let N=+v.n||0;if(k==="calcPotesViagem")N=Math.max(N,3);if(!N)return"";return `<p class="pfH" style="margin:10px 0 6px">${esc(l.n)}</p><div class="pfVisL">${Array.from({length:N},(_,i)=>{const oc=pfOculto(k,i);return `<button type="button" data-pfvis="${k}|${i}" aria-pressed="${!oc}"><b>Pote ${i+1}</b><small>${(v.p||[])[i]?esc(potNome(v.p[i])):"vazio"}</small></button>`}).join("")}</div>`}).join("")}<button class="btn pri" type="button" data-pfvisok style="margin-top:12px;width:100%">Pronto</button></div>`}
+{const rp=renderPotes;renderPotes=function(){rp.apply(this,arguments);try{const a=pfOcAll()[LOCPOT]||[];document.querySelectorAll("#potes [data-pt]").forEach(b=>{b.hidden=a.includes(+b.dataset.pt)})}catch(e){}}}
+
+// ===== v175: Fila de consumo (o que sai do ponto ideal antes vem primeiro) =====
+function fcJan(c){const esp=/espresso|moka/i.test(c.nome||"")||/escura/i.test(c.torra||"");return esp?{m:"espresso",a:10,b:45}:{m:"coado",a:7,b:30}}
+function fcDt(c,n){if(!c.data)return null;const d=new Date(c.data+"T12:00:00");d.setDate(d.getDate()+n);return d}
+const fcBR=d=>d?String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0"):"--";
+function fcSit(c){const dd=dias(c.data),j=fcJan(c);if(dd==null)return{o:9e9,t:"sem data de torra",cl:""};const fim=dd-j.b;
+  if(dd<j.a)return{o:j.b-dd,t:`descansando · ideal de ${fcBR(fcDt(c,j.a))} a ${fcBR(fcDt(c,j.b))}`,cl:"av"};
+  if(dd<=j.b)return{o:j.b-dd,t:`no ponto ideal até ${fcBR(fcDt(c,j.b))}`,cl:"ok"};
+  if(dd<=60)return{o:-fim,t:`passou do ponto ideal em ${fcBR(fcDt(c,j.b))} · consuma logo`,cl:"al",x:1};
+  return{o:-fim,t:"aromas já fracos · consuma primeiro",cl:"al",x:1}}
+function fcDados(){const T=potesTodos();const nos=new Map();
+  for(const{l,k}of pfLocs()){const v=k===LOCPOT?POT:T[k];if(!v||!Array.isArray(v.p))continue;let N=+v.n||0;if(k==="calcPotesViagem")N=Math.max(N,3);
+    for(let i=0;i<N;i++){const id=v.p[i];if(!id||ISD(id))continue;const c=CAF.find(x=>x.id===id);if(!c)continue;const e=pfEspelho(k,i);const espDup=e&&k==="calcPotesViagem";
+      const it=nos.get(id)||{c,ond:[],g:0};it.ond.push({k,i,t:`${l.curto||l.n} · Pote ${i+1}`});if(!espDup){const g=(v.g||[])[i];if(g!=null)it.g+=Math.max(0,+g)}nos.set(id,it)}}
+  const A=[...nos.values()].map(x=>({...x,s:fcSit(x.c)})).sort((a,b)=>a.s.o-b.s.o);
+  const fe=CAF.filter(c=>!c.fim&&!nos.has(c.id)).map(c=>({c,s:fcSit(c)})).sort((a,b)=>a.s.o-b.s.o);return{A,fe}}
+function fcTela(){const{A,fe}=fcDados();let dose=16;try{dose=calc(cur()).c||16}catch(e){}
+  const li=(x,j,fech)=>`<div class="fcI${x.s.x?" fcX":""}"${fech?"":` data-fcgo="${x.ond[0].k}|${x.ond[0].i}"`}><span class="fcN">${j+1}º</span><div class="fcT"><b>${esc(x.c.nome)}</b><small>${fech?`${fcJan(x.c).m} · torra ${x.c.data?dataBR(x.c.data):"sem data"}${dias(x.c.data)!=null?` (${dias(x.c.data)} dias)`:""}`:`${x.ond.map(o=>esc(o.t)).join(" · ")} · ${x.g?f(x.g,0)+" g, "+Math.floor(x.g/dose)+" doses":"sem peso"}`}</small><span class="fcS ${x.s.cl}">${esc(x.s.t)}</span>${fech?(PF.fcAb!==x.c.id?`<div class="fcPor"><button type="button" data-fcab="${esc(x.c.id)}">Colocar num pote</button></div>`:`<div class="fcPor"><small style="width:100%">Escolha um pote vazio${(locObj()||{}).curto?" de "+esc(locObj().curto):""}:</small>${fcVagos().map(o=>`<button type="button" data-fcpor="${o.k}|${o.i}|${esc(x.c.id)}">${esc(o.t)}</button>`).join("")||`<small>Nenhum pote vazio visível. Libere um em Potes visíveis.</small>`}</div>`):""}</div>${fech?"":`<span class="fcGo">›</span>`}</div>`;
+  return `<div class="pfC fcL"><div class="pfK"><span>Nos potes · ${A.length}</span><span>ordem de consumo</span></div>${A.length?A.map((x,j)=>li(x,j,0)).join(""):`<p class="pfLive">Nenhum café nos potes.</p>`}</div>
+  <div class="pfC fcL"><div class="pfK"><span>Aguardando · sacos fechados · ${fe.length}</span><span>abra nesta ordem</span></div>${fe.length?fe.map((x,j)=>li(x,j,1)).join(""):`<p class="pfLive">Nenhum saco fechado cadastrado.</p>`}</div>
+  <p class="pfLive" style="margin:4px 2px 12px">Ordem: primeiro o que sai do ponto ideal antes. Janela usada: coado de 7 a 30 dias de torra; espresso (nome com espresso ou moka, ou torra escura) de 10 a 45 dias.</p>`}
+function fcVagos(){const T=potesTodos(),o=[];const l0=locObj&&locObj();for(const{l,k}of pfLocs()){if(k!==LOCPOT)continue;const v=k===LOCPOT?POT:T[k];if(!v)continue;let N=+v.n||0;if(k==="calcPotesViagem")N=Math.max(N,3);for(let i=0;i<N;i++)if(!(v.p||[])[i]&&!pfOculto(k,i))o.push({k,i,t:`Pote ${i+1}`})}return o.slice(0,8)}
+function fcPor(k,i,id){const v=pfDados(k);v.p=v.p||[];v.g=v.g||[];v.u=v.u||[];v.p[i]=id;v.g[i]=null;v.u[i]=null;const d=new Date(),p2=n=>String(n).padStart(2,"0");v.log=v.log||[];v.log.unshift(`${p2(d.getDate())}/${p2(d.getMonth()+1)} ${p2(d.getHours())}:${p2(d.getMinutes())} · Pote ${i+1} · recebeu ${potNome(id)}`);v.log=v.log.slice(0,40);pfGrava(k,v);const e=pfEspelho(k,i);if(e){const w=pfDados(e[0]);w.p=w.p||[];w.g=w.g||[];w.p[e[1]]=id;w.g[e[1]]=null;pfGrava(e[0],w)}if(k===LOCPOT)loadPot();try{renderPotes()}catch(_){}}
 // ===== v169: aba Potes em tela cheia: todos os potes de todos os locais, com a ficha do café e do pote =====
 const PF={open:false,loc:"todos",ed:null};
 function pfInfoAll(){try{return JSON.parse(localStorage.getItem("calcPotesInfo")||"{}")||{}}catch(e){return{}}}
@@ -3028,14 +3086,17 @@ function pfCard(k,l,v,i){const id=v.p[i];const esp=pfEspelho(k,i);const ttl=`${e
    ${potLin}</dl>${edt}</div>`}
 function pfTela(){const d=$("potFull");if(!d)return;const L=pfLocs();const T=potesTodos();
   const n=(k)=>{const v=k===LOCPOT?POT:T[k];return v?cheios(v):0};
-  let h=`<div class="pfTop"><b>Potes</b><button class="btn" type="button" id="pfX">Fechar</button></div><div class="pfLoc"><button type="button" data-pfl="todos" aria-pressed="${PF.loc==="todos"}">Todos</button>${L.map(({l,k})=>`<button type="button" data-pfl="${l.id}" aria-pressed="${PF.loc===l.id}">${esc(l.curto||l.n)} · ${n(k)}</button>`).join("")}</div>`;
+  let h=`<div class="pfTop"><b>Potes</b><button class="btn" type="button" id="pfX">Fechar</button></div><div class="fcSeg"><button type="button" data-fcm="potes" aria-pressed="${PF.modo!=="fila"}">Potes</button><button type="button" data-fcm="fila" aria-pressed="${PF.modo==="fila"}">Fila de consumo</button></div>`;
+  if(PF.modo==="fila"){d.innerHTML=h+`<div class="pfSw"><div class="pfSl">${fcTela()}</div></div>`;return}
+  h+=`<div class="pfLoc"><button type="button" data-pfl="todos" aria-pressed="${PF.loc==="todos"}">Todos</button>${L.map(({l,k})=>`<button type="button" data-pfl="${l.id}" aria-pressed="${PF.loc===l.id}">${esc(l.curto||l.n)} · ${n(k)}</button>`).join("")}<button type="button" data-pfvisab aria-pressed="${!!PF.vis}">Potes visíveis</button></div>`;
+  if(PF.vis){d.innerHTML=h+`<div class="pfSw"><div class="pfSl">${pfVisTela(L.filter(({l})=>PF.loc==="todos"||PF.loc===l.id),T)}</div></div>`;return}
   const SL=[];
   for(const {l,k} of L){if(PF.loc!=="todos"&&PF.loc!==l.id)continue;const v=k===LOCPOT?POT:(T[k]||{n:0,p:[],g:[],u:[],log:[]});let N=+v.n||0;if(k==="calcPotesViagem")N=Math.max(N,3);if(!N)continue;
-    v.p=v.p||[];v.g=v.g||[];const vz=[];for(let i=0;i<N;i++){if(v.p[i]||PF.ed===k+"|"+i)SL.push({id:k+"|"+i,h:pfCard(k,l,v,i)});else vz.push(i)}
-    if(vz.length)SL.push({id:k+"|vz",h:`<div class="pfC"><div class="pfK"><span>${esc(l.curto||l.n)}</span></div><div class="pfVz">Vazios: ${vz.map(i=>`<a href="#" data-pfe="${k}|${i}" title="Informar o pote">Pote ${i+1}${pfInfo(k,i)?" · "+esc(pfInfo(k,i).cap||pfInfo(k,i).marca||""):""}</a>`).join("")}</div></div>`})}
+    v.p=v.p||[];v.g=v.g||[];const vz=[];for(let i=0;i<N;i++){if(pfOculto(k,i)&&PF.ed!==k+"|"+i)continue;if(v.p[i]||PF.ed===k+"|"+i)SL.push({id:k+"|"+i,lb:(PF.loc==="todos"?(l.curto||l.n).slice(0,3)+" ":"")+(i+1),h:pfCard(k,l,v,i)});else vz.push(i)}
+    if(vz.length)SL.push({id:k+"|vz",lb:(PF.loc==="todos"?(l.curto||l.n).slice(0,3)+" ":"")+"vazios",h:`<div class="pfC"><div class="pfK"><span>${esc(l.curto||l.n)}</span></div><div class="pfVz">Vazios: ${vz.map(i=>`<a href="#" data-pfe="${k}|${i}" title="Informar o pote">Pote ${i+1}${pfInfo(k,i)?" · "+esc(pfInfo(k,i).cap||pfInfo(k,i).marca||""):""}</a>`).join("")}</div></div>`})}
   const at=Math.max(0,SL.findIndex(x=>x.id===PF.cur));
-  h+=`<div class="pfNav"><span id="pfPos">${SL.length?(at+1)+" de "+SL.length:"Nenhum pote"}</span><span class="pfDots">${SL.map((x,j)=>`<i class="${j===at?"on":""}"></i>`).join("")}</span></div><div class="pfSw" id="pfSw">${SL.map(x=>`<div class="pfSl" data-pfsl="${x.id}">${x.h}</div>`).join("")}</div>`;
-  d.innerHTML=h;const sw=$("pfSw");if(sw){sw.scrollLeft=at*sw.clientWidth;let tm=0;sw.onscroll=()=>{clearTimeout(tm);tm=setTimeout(()=>{const j=Math.round(sw.scrollLeft/Math.max(1,sw.clientWidth)),el=sw.children[j];if(!el)return;PF.cur=el.dataset.pfsl;$("pfPos").textContent=(j+1)+" de "+sw.children.length;d.querySelectorAll(".pfDots i").forEach((x,q)=>x.classList.toggle("on",q===j))},80)}}pfAvalFill()}
+  h+=`<div class="pfNav"><span id="pfPos">${SL.length?(at+1)+" de "+SL.length:"Nenhum pote"}</span><span class="pfDots">${SL.map((x,j)=>`<button type="button" data-pfgo="${j}" class="${j===at?"on":""}">${esc(x.lb||j+1)}</button>`).join("")}</span></div><div class="pfSw" id="pfSw">${SL.map(x=>`<div class="pfSl" data-pfsl="${x.id}">${x.h}</div>`).join("")}</div>`;
+  d.innerHTML=h;const sw=$("pfSw");if(sw){sw.scrollLeft=at*sw.clientWidth;let tm=0;sw.onscroll=()=>{clearTimeout(tm);tm=setTimeout(()=>{const j=Math.round(sw.scrollLeft/Math.max(1,sw.clientWidth)),el=sw.children[j];if(!el)return;PF.cur=el.dataset.pfsl;$("pfPos").textContent=(j+1)+" de "+sw.children.length;d.querySelectorAll(".pfDots button").forEach((x,q)=>x.classList.toggle("on",q===j))},80)}}pfAvalFill()}
 setInterval(()=>{try{if(!PF.open||!BAL.on)return;document.querySelectorAll("#potFull [data-pfl2]").forEach(el=>{const[k,i]=el.dataset.pfl2.split("|");const t=pfLiveTxt(k,+i);if(el.innerHTML!==t)el.innerHTML=t;const b=document.querySelector(`[data-pfp="${k}|${i}"]`);if(b){const tx=(pfDados(k).t||[])[+i]==null?"Pesar pote vazio":"Pesar na balança";if(b.textContent!==tx)b.textContent=tx}})}catch(e){}},700);
 function pfAbre(){if(typeof BF!=="undefined"&&BF.open)bfFecha();PF.open=true;$("potFull").hidden=false;try{document.querySelectorAll("#tabs [aria-current]").forEach(x=>x.removeAttribute("aria-current"));$("tabPot").setAttribute("aria-current","page")}catch(e){}pfTela();$("potFull").scrollTop=0}
 function pfFecha(){PF.open=false;PF.ed=null;$("potFull").hidden=true;try{$("tabPot").removeAttribute("aria-current");const p=document.body.dataset.pag;const b=document.querySelector(`#tabs [data-ir="${p}"]`);if(b)b.setAttribute("aria-current","page")}catch(e){}}
@@ -3046,7 +3107,15 @@ function pfFecha(){PF.open=false;PF.ed=null;$("potFull").hidden=true;try{$("tabP
  d.addEventListener("click",e=>{const t=e.target;let b;
   if(t.closest("#pfX")){pfFecha();return}
   if(b=t.closest("[data-pfl]")){PF.loc=b.dataset.pfl;pfTela();return}
-  if(b=t.closest("[data-pfe]")){e.preventDefault();PF.ed=b.dataset.pfe;pfTela();return}
+  if(b=t.closest("[data-pfe]")){e.preventDefault();PF.ed=b.dataset.pfe;PF.cur=b.dataset.pfe;pfTela();return}
+  if(b=t.closest("[data-pfgo]")){const sw=$("pfSw");if(sw)sw.scrollTo({left:+b.dataset.pfgo*sw.clientWidth,behavior:"smooth"});return}
+  if(b=t.closest("[data-fcm]")){PF.modo=b.dataset.fcm;PF.vis=false;PF.ed=null;pfTela();return}
+  if(b=t.closest("[data-fcab]")){PF.fcAb=PF.fcAb===b.dataset.fcab?null:b.dataset.fcab;const y=d.querySelector(".pfSl")?.scrollTop||0;pfTela();const sl=d.querySelector(".pfSl");if(sl)sl.scrollTop=y;return}
+  if(b=t.closest("[data-fcpor]")){PF.fcAb=null;const[k,i,id]=b.dataset.fcpor.split("|");fcPor(k,+i,id);PF.modo="potes";PF.loc="todos";PF.cur=k+"|"+i;pfTela();try{toast(`${potNome(id)} no Pote ${+i+1}. Pese o pote para registrar o café`)}catch(_){}return}
+  if(b=t.closest("[data-fcgo]")){PF.modo="potes";PF.loc="todos";PF.vis=false;PF.cur=b.dataset.fcgo;pfTela();return}
+  if(t.closest("[data-pfvisab]")){PF.vis=!PF.vis;PF.ed=null;pfTela();return}
+  if(t.closest("[data-pfvisok]")){PF.vis=false;pfTela();return}
+  if(b=t.closest("[data-pfvis]")){const[k,i]=b.dataset.pfvis.split("|");pfOcTroca(k,+i);const y=d.querySelector(".pfSl")?.scrollTop||0;pfTela();const sl=d.querySelector(".pfSl");if(sl)sl.scrollTop=y;return}
   if(t.closest("[data-pfx]")){PF.ed=null;PF.ret=null;pfTela();return}
   if(b=t.closest("[data-pfret]")){const id=b.dataset.pfret;if(PF.ret!==id){PF.ret=id;pfTela();return}const[k,i]=id.split("|");PF.ret=null;PF.ed=null;const ok=potRetira(k,+i);PF.cur=null;pfTela();try{toast(ok?`Pote ${+i+1} retirado`:"Não foi possível retirar")}catch(_){}return}
   if(t.closest("[data-pfcon]")){try{$("bConn").click()}catch(e){}return}
